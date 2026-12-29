@@ -74,16 +74,19 @@ internal fun AppGoalSheet(viewModel: SettingsViewModel, close: () -> Unit) {
             } else {
                 item(key = app.pkg) {
                     val saved = overrides?.get(app.pkg) ?: CustomAppOverride(app.pkg)
-                    var goal by rememberSaveable { mutableStateOf(saved.dailyLimitMinutes?.toString().orEmpty()) }
+                    var goal by rememberSaveable { mutableStateOf(saved.dailyLimitMinutes?.toString()) }
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(app.label, style = MaterialTheme.typography.headlineSmall)
-                        AppControls(app.pkg, goal) { goal = it }
+                        AppControls(app.pkg, goal, saving) {
+                            goal = it
+                            failed = false
+                        }
                         if (failed) Text(stringResource(R.string.settings_save_failed), color = MaterialTheme.colorScheme.error)
                         Button(onClick = {
                             saving = true
                             scope.launch {
                                 try {
-                                    viewModel.saveAppGoal(saved.copy(dailyLimitMinutes = goal.toIntOrNull()))
+                                    viewModel.saveAppGoal(saved.copy(dailyLimitMinutes = goal?.toIntOrNull()))
                                     close()
                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                     throw cancelled
@@ -93,7 +96,7 @@ internal fun AppGoalSheet(viewModel: SettingsViewModel, close: () -> Unit) {
                                     saving = false
                                 }
                             }
-                        }, enabled = DailyAppGoal.valid(goal) && !saving, modifier = Modifier.fillMaxWidth()) {
+                        }, enabled = DailyAppGoal.validDraft(goal) && !saving, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(if (saving) R.string.onboarding_saving else R.string.button_save))
                         }
                         TextButton(onClick = { selected = null; failed = false }, enabled = !saving) {

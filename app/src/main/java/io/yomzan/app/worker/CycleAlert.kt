@@ -78,6 +78,7 @@ class CycleAlert @Inject constructor(
     }
 
     suspend fun setEnabled(enabled: Boolean) = changes.withLock {
+        if (enabled && !preferences.userSettingsFlow.first().billingPlan.hasAllowance) return@withLock false
         if (enabled) ensureChannel()
         val accepted = enabled && allowed(context)
         preferences.setCycleAlertEnabled(accepted)

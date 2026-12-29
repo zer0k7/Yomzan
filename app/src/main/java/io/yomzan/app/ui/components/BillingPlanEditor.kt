@@ -71,13 +71,15 @@ internal fun BillingPlanEditor(
     viewModel: BillingPlanViewModel = hiltViewModel()
 ) {
     val saveState by viewModel.state.collectAsStateWithLifecycle()
-    val saving = saveState == BillingSaveState.SAVING
+    val saving = saveState == BillingSaveState.SAVING || saveState == BillingSaveState.SAVED
+    val busy by rememberUpdatedState(saving)
     var start by rememberSaveable { mutableLongStateOf(plan.startMillis) }
     var interval by rememberSaveable { mutableStateOf(plan.interval) }
-    var quota by rememberSaveable { mutableStateOf(plan.allowanceGb.toString()) }
+    var limited by rememberSaveable { mutableStateOf(plan.hasAllowance) }
+    var quota by rememberSaveable { mutableStateOf(if (limited) plan.allowanceGb.toString() else "") }
     var picking by rememberSaveable { mutableStateOf(false) }
     val today = DateTimeUtils.getStartOfDay()
-    val allowance = quota.toIntOrNull()?.takeIf { it in BillingPlan.ALLOWANCE_RANGE }
+    val allowance = if (limited) quota.toIntOrNull()?.takeIf { it in BillingPlan.ALLOWANCE_RANGE } else 0
     val draft = BillingPlan(DateTimeUtils.toZonedDateTime(start).toLocalDate(), interval, allowance ?: plan.allowanceGb)
     val active = draft.windowAt(today)
 
@@ -107,7 +109,8 @@ internal fun BillingPlanEditor(
                 onDismiss()
             }
         },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+            confirmValueChange = { it != SheetValue.Hidden || !busy }),
         containerColor = MaterialTheme.colorScheme.surface
     ) {
         Column(
@@ -135,14 +138,15 @@ internal fun BillingPlanEditor(
             if (interval == BillingInterval.MONTHLY && draft.start.dayOfMonth > 28) {
                 Text(stringResource(R.string.billing_short_month), style = MaterialTheme.typography.bodySmall)
             }
-            OutlinedTextField(
+            PreferenceSwitch(R.string.limit_cycle, R.string.limit_cycle_help, limited, !saving) { limited = it }
+            if (limited) OutlinedTextField(
                 value = quota,
                 onValueChange = { quota = it },
                 enabled = !saving, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 label = { Text(stringResource(R.string.billing_quota)) },
                 suffix = { Text(stringResource(R.string.settings_gb)) },
-                isError = allowance == null,
+                isError = quota.isNotEmpty() && allowance == null,
                 supportingText = {
                     if (allowance == null) {
                         Text(stringResource(R.string.billing_format, BillingPlan.ALLOWANCE_RANGE.first,

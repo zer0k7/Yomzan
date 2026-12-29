@@ -93,6 +93,9 @@ fun SettingsScreen(
 
     val close = { panel = null }
     when (panel) {
+        SettingsAction.WIDGETS -> SettingsSheet(onDismiss = close) {
+            WidgetPicker(settings)
+        }
         SettingsAction.APPS -> AppGoalSheet(viewModel, close)
         SettingsAction.PLAN -> BillingPlanEditor(settings.billingPlan, onDismiss = close, onSaved = close)
         SettingsAction.SCREEN, SettingsAction.DAILY -> {

@@ -8,6 +8,7 @@ object CycleAlertPolicy {
         enabled && now in window.start until window.end && (lastSentAt == null || lastSentAt < window.start)
 
     fun thresholdReached(used: Long, plan: BillingPlan): Boolean {
+        if (!plan.hasAllowance) return false
         // Round up to the first whole byte at or above 90 percent.
         val threshold = (plan.allowanceBytes * THRESHOLD_PERCENT + 99L) / 100L
         return used >= threshold

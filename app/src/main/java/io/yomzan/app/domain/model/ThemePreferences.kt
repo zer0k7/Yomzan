@@ -56,9 +56,9 @@ data class UserSettings(
     val accentColor: AccentColorPreset = AccentColorPreset.SAPPHIRE,
     val isOnboardingCompleted: Boolean = false,
     // Screen Time Budgets
-    val dailyGoalMinutes: Int = 150,
+    val dailyGoalMinutes: Int = 0,
     // Network & Data Budgets
-    val dailyDataBudgetMb: Int = 2048,
+    val dailyDataBudgetMb: Int = 0,
     val billingPlan: BillingPlan = BillingPlan.monthly(),
     val cycleAlertEnabled: Boolean = false
 )

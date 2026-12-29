@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.yomzan.app.R
 import io.yomzan.app.core.util.DateTimeUtils
+import io.yomzan.app.data.export.EmptyHistory
 import io.yomzan.app.data.export.ExportRequest
 import io.yomzan.app.data.export.ReportStore
 import io.yomzan.app.data.local.dao.NetworkUsageDao
@@ -108,6 +109,8 @@ class ExportViewModel @Inject constructor(
                 mutable.value = block()
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (_: EmptyHistory) {
+                mutable.value = ExportState(message = R.string.export_empty)
             } catch (_: Exception) {
                 failed()
             }

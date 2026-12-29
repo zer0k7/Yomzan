@@ -70,9 +70,9 @@
 </details>
 
 <details>
-<summary><strong>Seven home screen widgets</strong></summary>
+<summary><strong>Eight home screen widgets</strong></summary>
 
-<p align="center"><img src="assets/widgets.png" alt="Widgets for screen time, time left, top apps, hourly activity, mobile data, unlocks and combined totals" width="720"></p>
+<p align="center"><img src="assets/widgets.png" alt="Widgets for screen time, time left, top apps, hourly activity, mobile data, unlocks, compact totals and the daily dashboard" width="720"></p>
 
 </details>
 
@@ -83,9 +83,9 @@
 | <img src="assets/icons/timeline.svg" width="18" alt=""> **Timeline** | Tap an hour to see its app breakdown. Pick a month or year to put that day in context. |
 | <img src="assets/icons/analytics.svg" width="18" alt=""> **Analytics** | Switch between **Screen time** and **Launches**. Compare two apps or check **What changed** against the previous period. |
 | <img src="assets/icons/data.svg" width="18" alt=""> **Data** | Select **Mobile**, **Wi-Fi** or **Hotspot**. Open an app to see uploads and downloads. **Prefer Wi-Fi** flags its mobile usage. Enter a file size in **Cycle** to preview the remaining balance and daily allowance. |
-| <img src="assets/icons/settings.svg" width="18" alt=""> **Settings** | Set daily goals and plan renewals, choose a theme or save your full history as CSV. |
+| <img src="assets/icons/settings.svg" width="18" alt=""> **Settings** | Set daily goals and plan renewals, preview widgets, choose a theme or save your full history as PDF or CSV. |
 
-**Keep your history.** Yomzan stores daily records locally with no automatic expiry. Saved totals include **Removed Apps**. Use **Export** on Timeline, Analytics or Data to save the current selection as PDF, PNG or CSV.
+**Keep your history.** Yomzan stores daily records locally with no automatic expiry. Saved totals include **Removed Apps**. Use **Export** on Timeline, Analytics or Data to save the current selection as PDF, PNG or CSV. Choose **All three tabs** for a single PDF or CSV covering all apps on the selected dates.
 
 **Read the totals.** Android may delay network figures, group traffic from removed apps or omit hotspot details. Hotspot traffic counts once in the total. [How Yomzan counts usage](docs/GUIDE.md#data-usage)
 
@@ -95,7 +95,7 @@
 
 1. Open [GitHub Releases](https://github.com/zer0k7/Yomzan/releases) and look for `yomzan-vX.Y.Z.apk`. If only Chronicle files appear, a Yomzan APK hasn’t been published yet. [Check the download](docs/GUIDE.md#verify-a-download) before installing.
 2. Grant **Usage Access** in Android settings, then return to choose your theme and accent. No account is required.
-3. For mobile tracking, open **Settings → Mobile plan** and enter your plan’s start date, renewal interval and allowance. The optional silent 90% warning is off by default.
+3. Tracking works without goals or limits. To follow a billing cycle, choose a start date and renewal interval in **Settings → Mobile plan**. A data allowance and a silent 90% warning are optional.
 
 **Moving from Chronicle?** Export your history before removing Chronicle. Yomzan installs separately as `io.yomzan.app` and can’t import the old database or its exports.
 

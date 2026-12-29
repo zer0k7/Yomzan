@@ -12,7 +12,10 @@ data class BillingPlan(
     val interval: BillingInterval,
     val allowanceGb: Int
 ) {
-    init { require(allowanceGb in ALLOWANCE_RANGE) }
+    // Zero keeps cycle dates active without creating a budget.
+    init { require(allowanceGb == 0 || allowanceGb in ALLOWANCE_RANGE) }
+
+    val hasAllowance get() = allowanceGb > 0
 
     val startMillis get() = start.midnightIst()
     val allowanceBytes get() = allowanceGb * BYTES_PER_GB
@@ -39,12 +42,12 @@ data class BillingPlan(
         private const val INTERVAL_DAYS = 28L
         const val BYTES_PER_MB = 1024L * 1024L
         private const val BYTES_PER_GB = 1024L * BYTES_PER_MB
-        const val DEFAULT_ALLOWANCE_GB = 50
+        const val LEGACY_ALLOWANCE_GB = 50
         val ALLOWANCE_RANGE = 1..9999
 
         // Legacy settings only stored the day number. Pick the last real occurrence
         // of that day, including when the current month is shorter.
-        fun monthly(day: Int = 1, gb: Int = DEFAULT_ALLOWANCE_GB, today: LocalDate = DateTimeUtils.nowInIst().toLocalDate()): BillingPlan {
+        fun monthly(day: Int = 1, gb: Int = 0, today: LocalDate = DateTimeUtils.nowInIst().toLocalDate()): BillingPlan {
             val ordinal = day.coerceIn(1, 31)
             var month = YearMonth.from(today)
             if (today.dayOfMonth < ordinal) month = month.minusMonths(1)

@@ -163,9 +163,9 @@ class UsageStatsRepositoryImpl(
             val previousDuration = previousDaySummary?.totalScreenTimeMillis ?: 0L
             val trend = calculateTrend(totalTime, previousDuration)
 
-            // Compute discipline streaks
-            val summariesList = usageDao.getAllSummariesDirect()
-            val streaks = calculateStreaksFromSummaries(summariesList, goal, minOf(endOfDay, DateTimeUtils.getStartOfDay()))
+            val streaks = if (goal > 0) calculateStreaksFromSummaries(
+                usageDao.getAllSummariesDirect(), goal, minOf(endOfDay, DateTimeUtils.getStartOfDay())
+            ) else null
             val habitWithStreaks = analyticsResult.habitInsights.copy(disciplineStreaks = streaks)
 
             DailyUsageSummary(
@@ -220,6 +220,7 @@ class UsageStatsRepositoryImpl(
                     isRemoved = isRemoved,
                     category = category,
                     dailyLimitMinutes = override?.dailyLimitMinutes,
+                    isWifiPreferred = override?.isWifiPreferred ?: false,
                     isDistraction = override?.isDistraction ?: false
                 )
             }.sortedByDescending { it.totalTimeForegroundMillis }
@@ -468,6 +469,7 @@ class UsageStatsRepositoryImpl(
                     isRemoved = isRemoved,
                     category = category,
                     dailyLimitMinutes = override?.dailyLimitMinutes,
+                    isWifiPreferred = override?.isWifiPreferred ?: false,
                     isDistraction = override?.isDistraction ?: false
                 )
             }.sortedByDescending { it.totalTimeForegroundMillis }
@@ -527,7 +529,6 @@ class UsageStatsRepositoryImpl(
         val queryEnd = if (endOfDay > now) now else endOfDay
 
         val isInstalled = appIconHelper.isAppInstalled(packageName)
-        val label = appIconHelper.getAppLabel(packageName)
         val override = appOverrideDao.getOverrideDirect(packageName)
 
         val resolvedCategory = when {
@@ -576,7 +577,7 @@ class UsageStatsRepositoryImpl(
         emit(
             AppDetailInfo(
                 packageName = packageName,
-                appLabel = label,
+                appLabel = appIconHelper.getAppLabel(packageName, todayRecord?.appLabel),
                 category = resolvedCategory,
                 isRemoved = !isInstalled,
                 isDistraction = override?.isDistraction ?: false,

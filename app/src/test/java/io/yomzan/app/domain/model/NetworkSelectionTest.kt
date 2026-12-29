@@ -81,4 +81,23 @@ class NetworkSelectionTest {
         assertEquals(270L, row.wifiTotalBytes)
         assertEquals(130L, row.mobileTotalBytes)
     }
+
+    @Test fun independentOptionalLimitsKeepCycleAndTraffic() {
+        val unlimited = plan.copy(allowanceGb = 0)
+        val prefs = UserSettings(billingPlan = unlimited)
+        assertEquals(0, prefs.dailyGoalMinutes)
+        assertEquals(0, prefs.dailyDataBudgetMb)
+        assertFalse(UserSettings().billingPlan.hasAllowance)
+        assertEquals(window, cycle.window(unlimited))
+        assertFalse(CycleAlertPolicy.thresholdReached(Long.MAX_VALUE, unlimited))
+        val usage = DailyDataUsageSummary(today, totalMobileRxBytes = mb)
+        val reading = NetworkReading(window, cycle.period, usage, null, usage, today)
+        assertEquals(mb, reading.snapshot(cycle, unlimited)?.summary?.totalMobileBytes)
+        assertNull(reading.budget(prefs.copy(dailyDataBudgetMb = 500)))
+        assertEquals(plan.allowanceBytes, reading.budget(prefs.copy(billingPlan = plan))?.allowance)
+        val daily = reading.copy(period = DataPeriod.DAY, window = ReportWindow.dates(today))
+        assertNull(daily.budget(prefs.copy(billingPlan = plan)))
+        assertEquals(500 * mb, daily.budget(prefs.copy(dailyDataBudgetMb = 500))?.allowance)
+        assertEquals(0, recordedGoals(0, plan.start, mapOf(plan.start.minusDays(1) to 0L)).goalsMetLastWeek)
+    }
 }

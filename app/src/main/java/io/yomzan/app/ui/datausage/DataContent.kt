@@ -87,7 +87,7 @@ internal fun DataContent(
                 NetworkInsights(summary, onApp)
             }
             if (selection.period == DataPeriod.BILLING_CYCLE &&
-                (reading == null || reading.full.incomplete || !granted || failed)) {
+                (reading == null || !plan.hasAllowance || reading.full.incomplete || !granted || failed)) {
                 TextButton(onClick = onEdit) { Text(stringResource(R.string.billing_edit)) }
             }
             if (failed && filter.selectedHour != null) {

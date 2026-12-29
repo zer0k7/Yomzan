@@ -71,8 +71,11 @@ class UserPreferencesRepository(private val context: Context) {
                 AccentColorPreset.SAPPHIRE
             }
 
-            val allowance = (preferences[PreferencesKeys.MONTHLY_DATA_BUDGET_GB] ?: BillingPlan.DEFAULT_ALLOWANCE_GB)
-                .coerceIn(BillingPlan.ALLOWANCE_RANGE)
+            val warning = preferences[PreferencesKeys.CYCLE_ALERT_ENABLED] == true
+            // Earlier versions could enable the warning without saving the default plan.
+            val allowance = preferences[PreferencesKeys.MONTHLY_DATA_BUDGET_GB]
+                ?.coerceIn(0, BillingPlan.ALLOWANCE_RANGE.last)
+                ?: if (warning) BillingPlan.LEGACY_ALLOWANCE_GB else 0
             val plan = preferences[PreferencesKeys.BILLING_START]?.let { epochDay ->
                 val interval = BillingInterval.entries.find { it.name == preferences[PreferencesKeys.BILLING_INTERVAL] }
                     ?: BillingInterval.MONTHLY
@@ -84,11 +87,11 @@ class UserPreferencesRepository(private val context: Context) {
                 accentColor = accentColor,
                 isOnboardingCompleted = preferences[PreferencesKeys.ONBOARDING_COMPLETED] ?: false,
                 // Screen Time Budgets
-                dailyGoalMinutes = preferences[PreferencesKeys.DAILY_GOAL_MINUTES] ?: 150,
+                dailyGoalMinutes = preferences[PreferencesKeys.DAILY_GOAL_MINUTES] ?: 0,
                 // Network & Data Budgets
-                dailyDataBudgetMb = preferences[PreferencesKeys.DAILY_DATA_BUDGET_MB] ?: 2048,
+                dailyDataBudgetMb = preferences[PreferencesKeys.DAILY_DATA_BUDGET_MB] ?: 0,
                 billingPlan = plan,
-                cycleAlertEnabled = preferences[PreferencesKeys.CYCLE_ALERT_ENABLED] ?: false
+                cycleAlertEnabled = plan.hasAllowance && warning
             )
         }
 
@@ -166,6 +169,7 @@ class UserPreferencesRepository(private val context: Context) {
             preferences[PreferencesKeys.BILLING_START] = plan.start.toEpochDay()
             preferences[PreferencesKeys.BILLING_INTERVAL] = plan.interval.name
             preferences[PreferencesKeys.MONTHLY_DATA_BUDGET_GB] = plan.allowanceGb
+            if (!plan.hasAllowance) preferences[PreferencesKeys.CYCLE_ALERT_ENABLED] = false
             preferences.remove(PreferencesKeys.BILLING_CYCLE_START_DAY)
         }
     }

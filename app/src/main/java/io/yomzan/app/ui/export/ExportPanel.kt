@@ -66,14 +66,22 @@ fun ExportPanel(model: ExportViewModel) {
         }
     }
     var selectedFormat by rememberSaveable { mutableStateOf(ExportFormat.PDF) }
-    val report = state.report ?: return
+    val source = state.report ?: return
+    var combined by rememberSaveable { mutableStateOf(false) }
+    var combinedStart by rememberSaveable(source.window) { mutableLongStateOf(source.window.start) }
+    var combinedEnd by rememberSaveable(source.window) { mutableLongStateOf(source.window.end) }
+    val report = if (combined) ReportSnapshot.History(ReportWindow(combinedStart, combinedEnd)) else source
     var picking by rememberSaveable { mutableStateOf(false) }
     val history = report is ReportSnapshot.History
-    val format = if (history) ExportFormat.CSV else selectedFormat
+    val format = if (history && selectedFormat == ExportFormat.IMAGE) ExportFormat.PDF else selectedFormat
     if (picking) {
         YomzanDateRangePickerDialog(report.window.start, report.window.end - 1, { picking = false }) { start, end ->
             picking = false
-            model.selectRange(report, ReportWindow.dates(start, end))
+            val dates = ReportWindow.dates(start, end)
+            if (combined) {
+                combinedStart = dates.start
+                combinedEnd = dates.end
+            } else model.selectRange(source, dates)
         }
         return
     }
@@ -91,6 +99,12 @@ fun ExportPanel(model: ExportViewModel) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
             .padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.export_dialog_title), style = MaterialTheme.typography.headlineSmall)
+            if (source !is ReportSnapshot.History) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(!combined, { combined = false }, label = { Text(stringResource(R.string.export_current)) })
+                    FilterChip(combined, { combined = true }, label = { Text(stringResource(R.string.export_combined)) })
+                }
+            }
             val description = when (report) {
                 is ReportSnapshot.ScreenTime -> stringResource(R.string.export_screen_count, report.apps.size) +
                     (report.hour?.let { " · " + stringResource(R.string.export_hour, it) } ?: "")
@@ -99,6 +113,7 @@ fun ExportPanel(model: ExportViewModel) {
                 is ReportSnapshot.History -> stringResource(R.string.export_history_desc)
             }
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (history) Text(stringResource(R.string.export_all_scope), style = MaterialTheme.typography.bodyMedium)
             val total = when (report) {
                 is ReportSnapshot.ScreenTime -> io.yomzan.app.core.util.DateTimeUtils.formatDuration(
                     report.apps.sumOf { it.totalTimeForegroundMillis })
@@ -110,16 +125,15 @@ fun ExportPanel(model: ExportViewModel) {
             OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.export_dates, report.window.label))
             }
-            if (!history) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (option in listOf(ExportFormat.PDF, ExportFormat.IMAGE, ExportFormat.CSV)) {
-                        val label = when (option) {
-                            ExportFormat.PDF -> R.string.export_pdf
-                            ExportFormat.IMAGE -> R.string.export_png
-                            ExportFormat.CSV -> R.string.export_csv
-                        }
-                        FilterChip(format == option, { selectedFormat = option }, label = { Text(stringResource(label)) })
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (option in listOf(ExportFormat.PDF, ExportFormat.IMAGE, ExportFormat.CSV)) {
+                    if (history && option == ExportFormat.IMAGE) continue
+                    val label = when (option) {
+                        ExportFormat.PDF -> R.string.export_pdf
+                        ExportFormat.IMAGE -> R.string.export_png
+                        ExportFormat.CSV -> R.string.export_csv
                     }
+                    FilterChip(format == option, { selectedFormat = option }, label = { Text(stringResource(label)) })
                 }
             }
             val direct = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q

@@ -19,8 +19,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.OutputStream
-import java.io.Writer
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
+
+internal class EmptyHistory : Exception()
 
 data class ExportRequest(val report: ReportSnapshot, val format: ExportFormat, val palette: ReportPalette) {
     val mime get() = when (format) {
@@ -96,34 +98,49 @@ class ReportStore @Inject constructor(
 
     private suspend fun render(request: ExportRequest, output: OutputStream) {
         val report = request.report
+        if (report is ReportSnapshot.History) {
+            when (request.format) {
+                ExportFormat.PDF -> {
+                    val history = CombinedHistory()
+                    forEachDay(report.window, history::add)
+                    ReportRenderer(context, report, request.palette, history).pdf(output)
+                }
+                ExportFormat.CSV -> {
+                    val writer = output.bufferedWriter()
+                    writer.historyHeader()
+                    forEachDay(report.window) { it.writeCsv(writer) }
+                    writer.flush()
+                }
+                ExportFormat.IMAGE -> error("Combined history supports only PDF and CSV")
+            }
+            return
+        }
         when (request.format) {
             ExportFormat.PDF -> ReportRenderer(context, report, request.palette).pdf(output)
             ExportFormat.IMAGE -> ReportRenderer(context, report, request.palette).png(output)
             ExportFormat.CSV -> {
                 val writer = output.bufferedWriter()
-                if (report is ReportSnapshot.History) writeHistory(writer, report.window)
-                else writer.writeReportCsv(report)
+                writer.writeReportCsv(report)
                 writer.flush()
             }
         }
     }
 
     // Stream one day at a time so years of records fit on low-memory devices.
-    private suspend fun writeHistory(writer: Writer, window: ReportWindow) {
-        writer.csvRow("date_ist", "package", "app", "removed", "screen_ms", "launches",
-            "wifi_rx_bytes", "wifi_tx_bytes", "mobile_rx_bytes", "mobile_tx_bytes")
+    private suspend fun forEachDay(window: ReportWindow, consume: (SavedDay) -> Unit) {
+        var found = false
+        val totals = networkDao.getDailySummariesForRange(window.start, window.end).first()
+            .associateBy { it.dateStartEpochMillis }
         for (date in DateTimeUtils.getDaysInRange(window.start, window.end)) {
             val start = date.atStartOfDay(DateTimeUtils.IST_ZONE_ID).toInstant().toEpochMilli()
-            val screen = usageDao.getUsageForDateDirect(start).associateBy { it.packageName }
-            val data = networkDao.getAppUsagesForRangeDirect(start, DateTimeUtils.getEndOfDay(start))
-                .associateBy { it.packageName }
-            for (pkg in screen.keys + data.keys) {
-                val app = screen[pkg]
-                val bytes = data[pkg]
-                writer.csvRow(date, pkg, app?.appLabel ?: bytes?.appLabel, app?.isRemoved == true || bytes?.isRemoved == true,
-                    app?.foregroundTimeMillis, app?.launchCount, bytes?.wifiRxBytes, bytes?.wifiTxBytes,
-                    bytes?.mobileRxBytes, bytes?.mobileTxBytes)
+            if (start > System.currentTimeMillis()) break
+            val day = SavedDay(date, usageDao.getUsageForDateDirect(start),
+                networkDao.getAppUsagesForRangeDirect(start, DateTimeUtils.getEndOfDay(start)), totals[start])
+            if (day.hasRecords) {
+                consume(day)
+                found = true
             }
         }
+        if (!found) throw EmptyHistory()
     }
 }

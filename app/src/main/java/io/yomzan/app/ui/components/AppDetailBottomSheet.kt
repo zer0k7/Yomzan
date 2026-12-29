@@ -1,427 +1,68 @@
 package io.yomzan.app.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.yomzan.app.R
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import io.yomzan.app.domain.model.DailyAppGoal
-import kotlinx.coroutines.launch
 import io.yomzan.app.core.util.DateTimeUtils
-import io.yomzan.app.domain.model.AppCategory
-import io.yomzan.app.domain.model.AppDetailInfo
-import io.yomzan.app.domain.model.CustomAppOverride
-import io.yomzan.app.ui.theme.ColorRemoved
+import io.yomzan.app.domain.model.*
+import io.yomzan.app.ui.report.categoryName
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+private const val HOURS_PER_DAY = 24
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppDetailBottomSheet(
     appDetail: AppDetailInfo,
     onDismissRequest: () -> Unit,
-    onSaveOverride: suspend (CustomAppOverride) -> Unit,
+    onSaveOverride: suspend (AppEdits) -> Unit,
     periodLabel: String? = null,
     showLaunches: Boolean = true
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    var selectedCategory by rememberSaveable(appDetail.packageName) { mutableStateOf(appDetail.category) }
-    var isDistraction by rememberSaveable(appDetail.packageName) { mutableStateOf(appDetail.isDistraction) }
-    var isWifiPreferred by rememberSaveable(appDetail.packageName) { mutableStateOf(appDetail.isWifiPreferred) }
-
-    var goal by rememberSaveable(appDetail.packageName) { mutableStateOf(appDetail.dailyLimitMinutes?.toString().orEmpty()) }
     var saving by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    val busy by rememberUpdatedState(saving)
+    var failed by remember(appDetail.packageName) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        dragHandle = {
-            Surface(
-                modifier = Modifier.padding(top = 12.dp, bottom = 8.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-                shape = RoundedCornerShape(2.dp)
-            ) {
-                Box(modifier = Modifier.size(width = 36.dp, height = 4.dp))
-            }
-        }
-    ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 20.dp),
-            contentPadding = PaddingValues(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Header
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppIconView(
-                        packageName = appDetail.packageName,
-                        appName = appDetail.appLabel,
-                        isRemoved = appDetail.isRemoved,
-                        size = 56.dp
-                    )
-
-                    Spacer(modifier = Modifier.width(14.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = appDetail.appLabel,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = if (appDetail.isRemoved) ColorRemoved else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = appDetail.packageName,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    if (appDetail.isDistraction) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.WarningAmber,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(R.string.timeline_flagged),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true,
+        confirmValueChange = { it != SheetValue.Hidden || !busy })
+    ModalBottomSheet(onDismissRequest = { if (!saving) onDismissRequest() }, sheetState = state,
+        containerColor = MaterialTheme.colorScheme.surface) {
+        key(appDetail.packageName) {
+            AppDetailContent(appDetail, periodLabel, showLaunches, saving, failed, onDismissRequest) { edits ->
+                if (!saving) {
+                    saving = true
+                    failed = false
+                    scope.launch {
+                        try {
+                            onSaveOverride(edits)
+                            onDismissRequest()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            saving = false
                         }
                     }
-                }
-            }
-
-            if (periodLabel != null) {
-                item {
-                    Text(periodLabel, style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-
-            // Key Metrics Grid
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    MetricTile(
-                        title = stringResource(R.string.timeline_time),
-                        value = DateTimeUtils.formatDuration(appDetail.todayForegroundMillis),
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (showLaunches) {
-                        MetricTile(
-                            title = stringResource(R.string.timeline_detail_launches),
-                            value = "${appDetail.todayLaunchCount}",
-                            modifier = Modifier.weight(1f)
-                        )
-                        MetricTile(
-                            title = stringResource(R.string.timeline_detail_average),
-                            value = DateTimeUtils.formatDuration(appDetail.todayAvgSessionMillis),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            // Single-App 24h Activity Profile
-            if (appDetail.hourlySlots.any { it.totalDurationMillis > 0 }) {
-                item {
-                    Text(
-                        text = stringResource(R.string.app_detail_hourly_distribution),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    SingleAppHourlyBarChart(hourlySlots = appDetail.hourlySlots)
-                }
-            }
-
-            // 7-Day History Trajectory
-            if (appDetail.recentDaysUsage.isNotEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.app_detail_weekly_trajectory),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    SingleApp7DayChart(recentDaysUsage = appDetail.recentDaysUsage)
-                }
-            }
-
-            // Ghost Micro-Checks
-            if (appDetail.ghostOpensCount > 0) {
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Timer,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.app_detail_ghost_opens_title),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = stringResource(R.string.app_detail_ghost_opens_desc, appDetail.ghostOpensCount),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (!appDetail.isRemoved) {
-                item { AppControls(appDetail.packageName, goal) { goal = it } }
-            }
-
-            // Category Reassignment Chips
-            item {
-                Text(
-                    text = stringResource(R.string.app_detail_category_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val categories = listOf(
-                        AppCategory.PRODUCTIVITY, AppCategory.SOCIAL, AppCategory.ENTERTAINMENT,
-                        AppCategory.GAMES, AppCategory.COMMUNICATION, AppCategory.UTILITIES,
-                        AppCategory.SYSTEM, AppCategory.OTHER
-                    )
-                    items(categories) { cat ->
-                        FilterChip(
-                            selected = selectedCategory == cat,
-                            onClick = { selectedCategory = cat },
-                            label = { Text(cat.name.lowercase().replaceFirstChar { it.uppercase() }) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                                selectedLabelColor = MaterialTheme.colorScheme.primary
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-                    }
-                }
-            }
-
-            // Distraction Flag Toggle
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.app_detail_distraction_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.app_detail_distraction_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Switch(
-                        checked = isDistraction,
-                        onCheckedChange = { isDistraction = it },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                }
-            }
-
-            // Wi-Fi Preferred Toggle
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.app_wifi_preferred),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.app_wifi_help),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Switch(
-                        checked = isWifiPreferred,
-                        onCheckedChange = { isWifiPreferred = it },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary
-                        )
-                    )
-                }
-            }
-
-            // Save Action Button
-            item {
-                if (failed) Text(stringResource(R.string.settings_save_failed), color = MaterialTheme.colorScheme.error)
-                Button(
-                    enabled = !saving && DailyAppGoal.valid(goal),
-                    onClick = {
-                        if (!saving) {
-                            saving = true
-                            val draft = CustomAppOverride(appDetail.packageName, selectedCategory, isDistraction,
-                                isWifiPreferred, goal.toIntOrNull())
-                            scope.launch {
-                                try {
-                                    onSaveOverride(draft)
-                                    onDismissRequest()
-                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                    throw cancelled
-                                } catch (_: Exception) {
-                                    failed = true
-                                } finally {
-                                    saving = false
-                                }
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.app_detail_save_changes),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
             }
         }
@@ -429,136 +70,155 @@ fun AppDetailBottomSheet(
 }
 
 @Composable
-private fun MetricTile(
-    title: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1
-            )
+internal fun AppIdentity(pkg: String, label: String, removed: Boolean, period: String?, showPackage: Boolean = true) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        AppIconView(pkg, label, removed, size = 52.dp)
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.headlineSmall)
+            if (removed || showPackage) Text(if (removed) stringResource(R.string.category_removed) else pkg,
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            if (period != null) Text(period, style = MaterialTheme.typography.labelLarge, color = colors.primary)
         }
     }
 }
 
 @Composable
-private fun SingleAppHourlyBarChart(
-    hourlySlots: List<io.yomzan.app.domain.model.HourlyUsageSlot>,
-    modifier: Modifier = Modifier
+internal fun AppDetailContent(
+    app: AppDetailInfo, period: String?, showLaunches: Boolean, saving: Boolean, failed: Boolean,
+    close: () -> Unit, save: (AppEdits) -> Unit
 ) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val maxDuration = hourlySlots.maxOfOrNull { it.totalDurationMillis } ?: 1L
+    val colors = MaterialTheme.colorScheme
+    val before = CustomAppOverride(app.packageName,
+        if (app.category == AppCategory.GAMING) AppCategory.GAMES else app.category,
+        app.isDistraction, app.isWifiPreferred, app.dailyLimitMinutes)
+    var category by rememberSaveable { mutableStateOf(requireNotNull(before.customCategory)) }
+    var distraction by rememberSaveable { mutableStateOf(before.isDistraction) }
+    var wifi by rememberSaveable { mutableStateOf(before.isWifiPreferred) }
+    var goal by rememberSaveable { mutableStateOf(before.dailyLimitMinutes?.toString()) }
+    val draft = CustomAppOverride(app.packageName, category, distraction, wifi, goal?.toIntOrNull())
+    val changed = draft != before || !DailyAppGoal.validDraft(goal)
+    Column(Modifier.fillMaxWidth().imePadding().navigationBarsPadding()) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppIdentity(app.packageName, app.appLabel, app.isRemoved, period)
+            AppActivity(app, showLaunches)
+            if (!app.isRemoved) {
+                AppGoalInput(goal, saving) { goal = it }
+                HorizontalDivider(color = colors.outlineVariant)
+                CategoryPicker(category, !saving) { category = it }
+                PreferenceSwitch(R.string.app_detail_distraction_title, R.string.app_detail_distraction_desc,
+                    distraction, !saving) { distraction = it }
+                PreferenceSwitch(R.string.app_wifi_preferred, R.string.app_wifi_help, wifi, !saving) { wifi = it }
+                HorizontalDivider(color = colors.outlineVariant)
+                AndroidAppActions(app.packageName, saving, showTimer = true)
+            }
+        }
+        HorizontalDivider(color = colors.outlineVariant)
+        if (failed) Text(stringResource(R.string.settings_save_failed), Modifier.padding(horizontal = 20.dp),
+            color = colors.error)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (changed) TextButton(onClick = close, enabled = !saving) { Text(stringResource(R.string.button_cancel)) }
+            Button(onClick = { if (changed) save(AppEdits(before, draft)) else close() },
+                enabled = !saving && DailyAppGoal.validDraft(goal), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(when {
+                    saving -> R.string.onboarding_saving
+                    changed -> R.string.app_detail_save_changes
+                    else -> R.string.button_done
+                }))
+            }
+        }
+    }
+}
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(80.dp)
-            .padding(horizontal = 4.dp)
-    ) {
-        val count = 24
-        val barWidth = (size.width / count) * 0.7f
-        val slotSpacing = size.width / count
-
-        for (h in 0 until count) {
-            val slot = hourlySlots.getOrNull(h)
-            val duration = slot?.totalDurationMillis ?: 0L
-            val heightRatio = if (maxDuration > 0) (duration.toFloat() / maxDuration.toFloat()).coerceIn(0f, 1f) else 0f
-            val x = h * slotSpacing + (slotSpacing - barWidth) / 2f
-            val barHeight = maxOf(4f, heightRatio * size.height)
-
-            // Background baseline slot
-            drawRoundRect(
-                color = trackColor,
-                topLeft = Offset(x, size.height - 4f),
-                size = Size(barWidth, 4f),
-                cornerRadius = CornerRadius(2f, 2f)
-            )
-
-            // Active bar
-            if (duration > 0) {
-                drawRoundRect(
-                    color = primaryColor,
-                    topLeft = Offset(x, size.height - barHeight),
-                    size = Size(barWidth, barHeight),
-                    cornerRadius = CornerRadius(3f, 3f)
-                )
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryPicker(category: AppCategory, enabled: Boolean, select: (AppCategory) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        Row(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button) { expanded = !expanded }
+            .heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.app_detail_category_title), Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium)
+            Text(categoryName(category), Modifier.weight(1f), textAlign = TextAlign.End,
+                color = MaterialTheme.colorScheme.primary)
+            Icon(if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                stringResource(if (expanded) R.string.settings_expanded else R.string.settings_collapsed))
+        }
+        if (expanded) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (option in AppCategory.entries) {
+                if (option in listOf(AppCategory.ALL, AppCategory.REMOVED, AppCategory.GAMING)) continue
+                FilterChip(selected = category == option, enabled = enabled,
+                    onClick = { select(option); expanded = false }, label = { Text(categoryName(option)) })
             }
         }
     }
 }
 
 @Composable
-private fun SingleApp7DayChart(
-    recentDaysUsage: List<Pair<Long, Long>>,
-    modifier: Modifier = Modifier
-) {
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val maxDuration = recentDaysUsage.maxOfOrNull { it.second } ?: 1L
-
-    val textPaint = remember {
-        android.graphics.Paint().apply {
-            color = android.graphics.Color.GRAY
-            textSize = 24f
-            textAlign = android.graphics.Paint.Align.CENTER
-            isAntiAlias = true
+private fun AppActivity(app: AppDetailInfo, showLaunches: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val styles = MaterialTheme.typography
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.timeline_time), style = styles.labelLarge, color = colors.onSurfaceVariant)
+            Text(DateTimeUtils.formatDuration(app.todayForegroundMillis), style = styles.displaySmall)
+            if (showLaunches) {
+                Text(stringResource(R.string.export_launches, app.todayLaunchCount), style = styles.bodyLarge)
+                if (app.todayLaunchCount > 0) Text(stringResource(R.string.app_session_average,
+                    DateTimeUtils.formatDurationDetailed(app.todayAvgSessionMillis)), style = styles.bodyMedium,
+                    color = colors.onSurfaceVariant)
+            }
+            if (app.ghostOpensCount > 0) Text(stringResource(R.string.app_detail_ghost_opens_desc, app.ghostOpensCount),
+                style = styles.bodyMedium, color = colors.onSurfaceVariant)
+            ActivityProfile(app)
         }
     }
+}
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(90.dp)
-            .padding(horizontal = 8.dp)
-    ) {
-        val count = recentDaysUsage.size
-        val chartHeight = size.height - 26f
-        val barWidth = (size.width / count) * 0.5f
-        val slotSpacing = size.width / count
-
-        for (i in 0 until count) {
-            val (dateMillis, duration) = recentDaysUsage[i]
-            val heightRatio = if (maxDuration > 0) (duration.toFloat() / maxDuration.toFloat()).coerceIn(0f, 1f) else 0f
-            val x = i * slotSpacing + (slotSpacing - barWidth) / 2f
-            val barHeight = maxOf(4f, heightRatio * chartHeight)
-
-            val dayLabel = DateTimeUtils.toZonedDateTime(dateMillis).dayOfWeek.name.take(3)
-
-            // Bar
-            drawRoundRect(
-                color = if (duration > 0) primaryColor else trackColor,
-                topLeft = Offset(x, chartHeight - barHeight),
-                size = Size(barWidth, barHeight),
-                cornerRadius = CornerRadius(4f, 4f)
-            )
-
-            // Day label
-            drawContext.canvas.nativeCanvas.drawText(
-                dayLabel,
-                x + barWidth / 2f,
-                size.height - 2f,
-                textPaint
-            )
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ActivityProfile(app: AppDetailInfo) {
+    val hourly = app.hourlySlots.any { it.totalDurationMillis > 0 }
+    val weekly = app.recentDaysUsage.any { it.second > 0 }
+    if (!hourly && !weekly) return
+    var days by rememberSaveable { mutableStateOf(!hourly) }
+    val byDay = weekly && (days || !hourly)
+    if (hourly && weekly) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(!days, { days = false }, label = { Text(stringResource(R.string.app_detail_hourly_distribution)) })
+            FilterChip(days, { days = true }, label = { Text(stringResource(R.string.app_detail_weekly_trajectory)) })
+        }
+    } else {
+        Text(stringResource(if (weekly) R.string.app_detail_weekly_trajectory else R.string.app_detail_hourly_distribution),
+            style = MaterialTheme.typography.titleSmall)
+    }
+    val readings = if (byDay) app.recentDaysUsage.map { DateTimeUtils.formatShortDate(it.first) to it.second }
+        else List(HOURS_PER_DAY) { hour -> DateTimeUtils.formatTime(hour, 0) to
+            (app.hourlySlots.firstOrNull { it.hour == hour }?.totalDurationMillis ?: 0L) }
+    val peak = readings.maxBy { it.second }
+    val colors = MaterialTheme.colorScheme
+    val description = readings.filter { it.second > 0 }.joinToString { (label, used) ->
+        "$label ${DateTimeUtils.formatDuration(used)}"
+    }
+    Row(Modifier.fillMaxWidth().height(62.dp).semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
+        readings.forEach { (_, value) ->
+            val fraction = value.toFloat() / peak.second.coerceAtLeast(1L)
+            Box(Modifier.weight(1f).heightIn(min = 3.dp).fillMaxHeight(fraction.coerceIn(0f, 1f))
+                .background(when (value) {
+                    0L -> colors.outlineVariant
+                    peak.second -> colors.primary
+                    else -> colors.primary.copy(alpha = 0.48f)
+                }, CircleShape))
         }
     }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(readings.first().first, style = MaterialTheme.typography.labelSmall)
+        Text(readings.last().first, style = MaterialTheme.typography.labelSmall)
+    }
+    Text(stringResource(R.string.app_peak_time, peak.first, DateTimeUtils.formatDuration(peak.second)),
+        style = MaterialTheme.typography.labelLarge, color = colors.primary)
 }

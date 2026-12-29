@@ -98,5 +98,5 @@ class ReportViewModel @Inject constructor(
     fun setFilter(value: ReportFilter) { criteria.value = value }
     fun setMetric(value: ReportMetric) { ranking.value = value }
     fun selectApp(packageName: String?) { selectedPackage.value = packageName }
-    suspend fun saveAppOverride(override: CustomAppOverride) = saveAppOverrideUseCase(override)
+    suspend fun saveAppOverride(edits: AppEdits) = saveAppOverrideUseCase(edits)
 }

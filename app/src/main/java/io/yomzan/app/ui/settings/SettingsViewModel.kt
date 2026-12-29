@@ -22,6 +22,7 @@ import io.yomzan.app.domain.repository.UsageRepository
 import kotlinx.coroutines.launch
 import io.yomzan.app.worker.CycleAlert
 import java.io.IOException
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 internal enum class GoalSave { IDLE, SAVING, SAVED, FAILED }
@@ -41,7 +42,10 @@ class SettingsViewModel @Inject constructor(
         .map { list -> list.associateBy { it.packageName } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    internal suspend fun saveAppGoal(value: CustomAppOverride) = usage.saveAppOverride(value)
+    internal suspend fun saveAppGoal(value: CustomAppOverride) {
+        val latest = usage.getAppOverride(value.packageName).first() ?: CustomAppOverride(value.packageName)
+        usage.saveAppOverride(latest.copy(dailyLimitMinutes = value.dailyLimitMinutes))
+    }
 
     val userSettings: StateFlow<UserSettings> = userPreferencesRepository.userSettingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserSettings())
@@ -92,7 +96,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     internal fun saveGoal(goal: DailyGoal, value: Int) {
-        if (_goalSave.value == GoalSave.SAVING || value !in goal.range) return
+        if (_goalSave.value == GoalSave.SAVING || (value != 0 && value !in goal.range)) return
         _goalSave.value = GoalSave.SAVING
         viewModelScope.launch {
             _goalSave.value = try {

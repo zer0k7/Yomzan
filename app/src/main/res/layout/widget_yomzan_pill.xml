@@ -29,5 +29,25 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY"
+        android:importantForAccessibility="no"
         android:contentDescription="@string/widget_pill_desc" />
+    <LinearLayout
+        android:id="@+id/widget_targets"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/widget_time_target"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:focusable="true" />
+        <FrameLayout
+            android:id="@+id/widget_data_target"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:focusable="true" />
+    </LinearLayout>
 </FrameLayout>

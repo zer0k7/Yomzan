@@ -5,7 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.yomzan.app.core.util.DateTimeUtils
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
-import io.yomzan.app.domain.model.CustomAppOverride
+import io.yomzan.app.domain.model.AppEdits
+import io.yomzan.app.domain.model.AppDetailInfo
 import io.yomzan.app.domain.model.TimelineData
 import io.yomzan.app.domain.model.TimelinePeriod
 import io.yomzan.app.domain.model.TimelineSelection
@@ -74,6 +75,8 @@ class TimelineViewModel @Inject constructor(
             pkg == null -> flowOf(null)
             selected.period == TimelinePeriod.DAY && selected.hour == null ->
                 getAppDetailUseCase(pkg, selected.reference)
+                    .map<AppDetailInfo, AppDetailInfo?> { it }
+                    .catch { emit(result.value.data?.takeIf(selected::matches)?.snapshot(null)?.detailFor(pkg)) }
             else -> flowOf(result.value.data?.takeIf(selected::matches)?.snapshot(selected.hour)?.detailFor(pkg))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), null)
@@ -87,8 +90,8 @@ class TimelineViewModel @Inject constructor(
         selectedPackage.value = packageName
     }
 
-    suspend fun saveAppOverride(override: CustomAppOverride) {
-        saveAppOverrideUseCase(override)
+    suspend fun saveAppOverride(edits: AppEdits) {
+        saveAppOverrideUseCase(edits)
     }
 
     fun onResume(granted: Boolean) {

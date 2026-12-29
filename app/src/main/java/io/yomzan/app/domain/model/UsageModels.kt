@@ -261,6 +261,22 @@ data class CustomAppOverride(
     val dailyLimitMinutes: Int? = null
 )
 
+/** A report may predate another edit. Only replace fields changed in this sheet. */
+data class AppEdits(val before: CustomAppOverride, val after: CustomAppOverride) {
+    init { require(before.packageName == after.packageName) }
+
+    fun applyTo(saved: CustomAppOverride?): CustomAppOverride {
+        val current = saved ?: CustomAppOverride(before.packageName)
+        require(current.packageName == before.packageName)
+        return current.copy(
+            customCategory = if (before.customCategory == after.customCategory) current.customCategory else after.customCategory,
+            dailyLimitMinutes = if (before.dailyLimitMinutes == after.dailyLimitMinutes) current.dailyLimitMinutes else after.dailyLimitMinutes,
+            isDistraction = if (before.isDistraction == after.isDistraction) current.isDistraction else after.isDistraction,
+            isWifiPreferred = if (before.isWifiPreferred == after.isWifiPreferred) current.isWifiPreferred else after.isWifiPreferred
+        )
+    }
+}
+
 data class AppDetailInfo(
     val packageName: String,
     val appLabel: String,

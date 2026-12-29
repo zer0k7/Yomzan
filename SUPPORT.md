@@ -14,7 +14,7 @@
 
 **My plan dates look wrong.** Choose **Cycle** instead of **Month** and check the original start date under **Edit plan**. [See renewal examples](docs/GUIDE.md#mobile-plans).
 
-**My export contains too much history.** Start from **Export** on the screen you want and check the selection. **Export history as CSV** in Settings saves all recorded days. [Find saved files](docs/GUIDE.md#save-a-report).
+**My export contains too much history.** Start from **Export** on the screen you want and check the selection. Choose **Current view** to keep filters. **All three tabs** includes all apps on the selected dates. **Export usage history** in Settings starts with every recorded day. [Find saved files](docs/GUIDE.md#save-a-report).
 
 **I only see Chronicle on GitHub.** Wait for a release containing `yomzan-vX.Y.Z.apk`. Save any history you want from Chronicle before uninstalling it. Yomzan is a separate app.
 

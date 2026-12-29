@@ -237,23 +237,25 @@
     <string name="settings_daily_goal">Screen time</string>
 
     <!-- Settings: Data Management -->
-    <string name="settings_export_csv">Export history as CSV</string>
+    <string name="settings_export_reports">Export usage history</string>
     <string name="settings_clear_data">Erase local history</string>
     <string name="settings_clear_data_confirm_title">Erase local history?</string>
     <string name="settings_clear_data_confirm_body">This erases saved usage and per-app overrides on this device. Your plan, goals and theme stay in place. Android may restore recent activity at the next sync. Export a copy first if you want to keep your history.</string>
     <string name="settings_clear_data_confirm_button">Erase history</string>
 
     <!-- App Detail Dossier -->
-    <string name="app_detail_title">Application Dossier</string>
+    <string name="app_session_average">Average session · %1$s</string>
+    <string name="app_peak_time">Peak at %1$s · %2$s</string>
+    <string name="app_detail_title">App details</string>
     <string name="app_detail_today_usage">Today\'s Activity</string>
-    <string name="app_detail_hourly_distribution">24-Hour Activity Profile</string>
-    <string name="app_detail_weekly_trajectory">7-Day Trajectory</string>
-    <string name="app_detail_ghost_opens_title">Micro-Check Loop Detector</string>
-    <string name="app_detail_ghost_opens_desc">%1$d unconscious opens under 30 seconds</string>
-    <string name="app_detail_category_title">Reassign Category</string>
-    <string name="app_detail_distraction_title">Flag as Distraction</string>
-    <string name="app_detail_distraction_desc">Highlight this app in your usage insights.</string>
-    <string name="app_detail_save_changes">Apply Changes</string>
+    <string name="app_detail_hourly_distribution">By hour</string>
+    <string name="app_detail_weekly_trajectory">7 days</string>
+    <string name="app_detail_ghost_opens_title">Short sessions</string>
+    <string name="app_detail_ghost_opens_desc">%1$d sessions of 30 seconds or less</string>
+    <string name="app_detail_category_title">Category</string>
+    <string name="app_detail_distraction_title">Mark as distracting</string>
+    <string name="app_detail_distraction_desc">Flag this app in Timeline.</string>
+    <string name="app_detail_save_changes">Save changes</string>
 
     <!-- Discipline Streaks -->
     <string name="streaks_title">Days within goal</string>
@@ -265,11 +267,11 @@
     <string name="streaks_day_count_single">1 day</string>
 
     <!-- Widgets -->
-    <string name="widget_goal_desc">Screen time and daily goal progress.</string>
+    <string name="widget_goal_desc">Screen time with daily goal progress or hourly activity.</string>
     <string name="widget_timeline_desc">Hourly screen time, active apps and your most used app.</string>
     <string name="widget_command_center_desc">Screen time and the three apps used most today.</string>
-    <string name="widget_data_desc">Mobile and Wi-Fi totals against your daily mobile budget.</string>
-    <string name="widget_zen_desc">Time left in your daily screen time goal.</string>
+    <string name="widget_data_desc">Mobile and Wi-Fi totals, with daily budget progress when enabled.</string>
+    <string name="widget_zen_desc">Time left in your daily goal, or screen time when the goal is off.</string>
     <string name="widget_habits_desc">Unlocks by hour and app sessions lasting 30 seconds or less.</string>
     <string name="widget_pill_desc">Today’s screen time and total network usage.</string>
 
@@ -331,7 +333,29 @@
     <string name="export_page">%1$d of %2$d</string>
     <string name="export_screen_count">Screen time · Apps (%1$d)</string>
     <string name="export_network_count">Data usage · Apps (%1$d)</string>
-    <string name="export_history_desc">Daily screen time, Wi-Fi and mobile data for each app</string>
+    <string name="export_history_desc">Timeline, Analytics and Data · PDF or CSV</string>
+    <string name="export_current">Current view</string>
+    <string name="export_combined">All three tabs</string>
+    <string name="export_all_scope">Includes all apps for whole days with saved records. Hour, app and network filters do not apply.</string>
+    <string name="export_recorded_days">Recorded days (%1$d)</string>
+    <string name="export_sources">Traffic sources (%1$d)</string>
+    <string name="export_unassigned">Unassigned traffic</string>
+    <string name="export_missing">No record</string>
+    <string name="export_day_activity">%1$d launches · %2$s</string>
+    <string name="widgets_title">Home screen widgets</string>
+    <string name="widgets_summary">Preview layouts and add one to your home screen</string>
+    <string name="widget_title_dashboard">Daily dashboard</string>
+    <string name="widget_dashboard_desc">Screen time, hourly activity, mobile data and Wi-Fi in one view.</string>
+    <string name="widget_add">Add to home screen</string>
+    <string name="widget_manual">Touch and hold an empty space on your home screen, open Widgets and choose Yomzan.</string>
+    <string name="widget_sample">Sample data · Widgets follow your theme and accent.</string>
+    <string name="widget_refresh">Refresh placed widgets</string>
+    <string name="widget_refresh_requested">Refresh requested</string>
+    <string name="widget_pinned">%1$d on home screen</string>
+    <string name="widget_time_action">Screen time %1$s. Open Timeline.</string>
+    <string name="widget_data_action">Data used %1$s. Mobile %2$s. Wi-Fi %3$s. Open Data.</string>
+    <string name="widget_combo_mobile">Mobile</string>
+    <string name="widget_combo_wifi">Wi-Fi</string>
     <string name="export_empty">No saved usage for these dates.</string>
     <string name="export_removed">Removed Apps · %1$s</string>
     <string name="export_split">Wi-Fi %1$s · Mobile %2$s</string>
@@ -350,6 +374,13 @@
     <string name="settings_range">Enter a number from %1$d to %2$d.</string>
     <string name="history_cleared">Local history erased.</string>
     <string name="history_clear_failed">Could not erase local history.</string>
+    <string name="limit_off">Off</string>
+    <string name="limit_daily">Set a daily goal</string>
+    <string name="limit_daily_help">Tracking continues when the goal is off.</string>
+    <string name="limit_cycle">Set a data allowance</string>
+    <string name="limit_cycle_help">Turning this off keeps your cycle dates and disables the 90% warning.</string>
+    <string name="plan_monthly_unlimited">Monthly · No limit</string>
+    <string name="plan_days_unlimited">28 days · No limit</string>
     <string name="billing_title">Mobile billing cycle</string>
     <string name="billing_start">Plan start date</string>
     <string name="billing_today">Today</string>
@@ -408,7 +439,7 @@
     <string name="app_goal_search">Find an app</string>
     <string name="app_goal_empty">No matching apps</string>
     <string name="app_daily_goal">Daily app goal</string>
-    <string name="app_goal_help">See time left in Timeline and Reports. This goal resets at midnight IST and does not block the app.</string>
+    <string name="app_goal_help">Track time left until midnight IST. This goal does not pause the app.</string>
     <string name="app_goal_off">No daily goal</string>
     <string name="app_goal_clear">Clear</string>
     <string name="app_goal_remaining">%1$s left in goal</string>
@@ -418,7 +449,7 @@
     <string name="app_timer_unavailable">This phone does not expose a timer shortcut. Check Digital Wellbeing in Android settings for available app timers.</string>
     <string name="app_wifi_preferred">Prefer Wi-Fi</string>
     <string name="app_mobile_used">Mobile data used</string>
-    <string name="app_wifi_help">Highlight mobile data use by this app in Data. This does not change network access or send notifications.</string>
+    <string name="app_wifi_help">Highlight mobile use in Data. Network access stays unchanged.</string>
     <string name="week_lowest">Lowest daily use</string>
     <string name="widget_title_goal">Screen time</string>
     <string name="widget_title_timeline">Hourly activity</string>
@@ -545,4 +576,14 @@
     <string name="network_settings_failed">App settings are unavailable on this device.</string>
     <string name="network_preference_error">Couldn’t save the Wi-Fi preference. Try again.</string>
     <string name="network_per_app">%1$d%% of selected usage</string>
+    <string-array name="widget_examples">
+        <item>Maps</item>
+        <item>Camera</item>
+        <item>Music</item>
+        <item>Notes</item>
+        <item>Reader</item>
+        <item>Phone</item>
+    </string-array>
+    <string name="widget_percent">%1$d%%</string>
+    <string name="widget_budget_amount">Daily budget · %1$s</string>
 </resources>

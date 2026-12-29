@@ -34,6 +34,11 @@ internal class AndroidWidgetSurface(
         settings.themeMode == ThemeMode.AMOLED -> R.drawable.widget_background_black
         else -> R.drawable.bg_widget_card
     }
+    val backgroundColor = when {
+        light -> R.color.widget_light_card
+        settings.themeMode == ThemeMode.AMOLED -> R.color.brand_background_amoled
+        else -> R.color.widget_bg
+    }
     override val colors = WidgetColors(
         context.getColor(if (light) R.color.widget_light_ink else R.color.widget_on_surface),
         context.getColor(if (light) R.color.widget_light_muted else R.color.widget_on_surface_variant),
@@ -41,8 +46,10 @@ internal class AndroidWidgetSurface(
     )
     private val compact = face == Face.PILL
     private val square = face == Face.GOAL || face == Face.ZEN
-    override val width = widthDp.coerceAtLeast(if (compact) 160 else if (square) 140 else 220).toFloat()
-    override val height = heightDp.coerceAtLeast(if (compact) 50 else if (square) 140 else 110).toFloat()
+    override val width = if (widthDp > 0) widthDp.coerceAtLeast(if (compact || square) 110 else 180).toFloat()
+        else if (square) 150f else 300f
+    override val height = if (heightDp > 0) heightDp.coerceAtLeast(if (compact) 44 else 90).toFloat()
+        else if (compact) 64f else 150f
     private val scale = minOf(context.resources.displayMetrics.density, MAX_BITMAP_SIDE / maxOf(width, height))
     val bitmap = Bitmap.createBitmap((width * scale).roundToInt(), (height * scale).roundToInt(), Bitmap.Config.ARGB_8888)
     val description = StringBuilder()

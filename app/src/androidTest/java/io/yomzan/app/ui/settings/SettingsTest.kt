@@ -72,10 +72,10 @@ class SettingsTest {
         val actions = mutableListOf<SettingsAction>()
         showSettings { actions.add(it) }
         val rows = listOf("Usage access on", "Screen time", "Mobile data", "App goals and timers", "50 GB every 28 days",
-            "Export history as CSV", "Check for updates", "Storage and privacy", "Erase local history")
+            "Home screen widgets", "Export usage history", "Check for updates", "Storage and privacy", "Erase local history")
         rows.forEach { onNodeWithText(it).performScrollTo().performTouchInput { click() } }
         assertEquals(listOf(SettingsAction.ACCESS, SettingsAction.SCREEN, SettingsAction.DAILY, SettingsAction.APPS, SettingsAction.PLAN,
-            SettingsAction.EXPORT, SettingsAction.UPDATE, SettingsAction.ERASE), actions)
+            SettingsAction.WIDGETS, SettingsAction.EXPORT, SettingsAction.UPDATE, SettingsAction.ERASE), actions)
     }
 
     @Test
@@ -118,5 +118,34 @@ class SettingsTest {
         field.assertTextContains("4096")
         onNodeWithText("Save").performClick()
         assertEquals(listOf(4096, 4096), saves)
+    }
+
+    @Test
+    fun turnOffGoalWithoutEnteringZeroAndRestoreDraft() = runComposeUiTest {
+        val saved = mutableListOf<Int>()
+        setContent { MaterialTheme { Column { GoalEditor(DailyGoal.SCREEN, 90, GoalSave.IDLE) { saved.add(it) } } } }
+        val toggle = onNodeWithText("Set a daily goal")
+        toggle.performTouchInput { click() }.assertIsOff()
+        onNode(hasSetTextAction()).assertDoesNotExist()
+        onNodeWithText("Save").performClick()
+        toggle.performClick()
+        onNode(hasSetTextAction()).assertTextContains("90")
+        onNodeWithText("Save").performClick()
+        assertEquals(listOf(0, 90), saved)
+    }
+
+    @Test
+    fun newDataGoalStartsOffAndRequiresPositiveAmountWhenEnabled() = runComposeUiTest {
+        val saved = mutableListOf<Int>()
+        setContent { MaterialTheme { Column { GoalEditor(DailyGoal.DATA, 0, GoalSave.IDLE) { saved.add(it) } } } }
+        val toggle = onNodeWithText("Set a daily goal").assertIsOff()
+        toggle.performSemanticsAction(SemanticsActions.RequestFocus)
+        toggle.performKeyInput { pressKey(Key.Enter) }
+        onNodeWithText("Save").assertIsNotEnabled()
+        onNode(hasSetTextAction()).performTextReplacement("700")
+        onNodeWithText("Save").performClick()
+        toggle.performClick()
+        onNodeWithText("Save").performClick()
+        assertEquals(listOf(700, 0), saved)
     }
 }

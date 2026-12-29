@@ -80,6 +80,7 @@ internal fun recordedGoals(
     endExclusive: java.time.LocalDate,
     days: Map<java.time.LocalDate, Long>
 ): DisciplineStreaks {
+    if (minutes <= 0) return DisciplineStreaks()
     val successes = days.filter { (date, used) ->
         date < endExclusive && DailyAppGoal.remaining(minutes, used) >= 0
     }.keys.sorted()

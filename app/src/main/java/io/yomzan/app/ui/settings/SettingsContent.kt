@@ -35,7 +35,7 @@ import io.yomzan.app.ui.theme.LightSurface
 import io.yomzan.app.ui.components.YomzanCard
 import java.time.temporal.ChronoUnit
 
-internal enum class SettingsAction { ACCESS, PLAN, SCREEN, DAILY, APPS, EXPORT, ERASE, UPDATE }
+internal enum class SettingsAction { ACCESS, PLAN, SCREEN, DAILY, APPS, WIDGETS, EXPORT, ERASE, UPDATE }
 
 private val SectionGap = 18.dp
 private val NavClearance = 88.dp
@@ -92,16 +92,22 @@ internal fun SettingsContent(
             val personal: @Composable () -> Unit = {
                 Section(R.string.settings_section_appearance) {
                     YomzanCard(Modifier.fillMaxWidth(), elevation = 0.dp, content = appearance)
+                    SettingsGroup {
+                        Preference(Icons.Outlined.Widgets, R.string.widgets_title,
+                            subtitle = stringResource(R.string.widgets_summary)) { onAction(SettingsAction.WIDGETS) }
+                    }
                 }
                 Section(R.string.settings_goals) {
                     SettingsGroup {
                         Preference(Icons.Outlined.Schedule, R.string.settings_daily_goal,
-                            value = DateTimeUtils.formatDurationMinutes(settings.dailyGoalMinutes.toLong())) {
+                            value = if (settings.dailyGoalMinutes > 0) DateTimeUtils.formatDurationMinutes(settings.dailyGoalMinutes.toLong())
+                            else stringResource(R.string.limit_off)) {
                             onAction(SettingsAction.SCREEN)
                         }
                         RowDivider()
                         Preference(Icons.Outlined.DataUsage, R.string.settings_daily_data_budget,
-                            value = stringResource(R.string.settings_amount, settings.dailyDataBudgetMb, stringResource(R.string.settings_mb))) {
+                            value = if (settings.dailyDataBudgetMb > 0) stringResource(R.string.settings_amount,
+                                settings.dailyDataBudgetMb, stringResource(R.string.settings_mb)) else stringResource(R.string.limit_off)) {
                             onAction(SettingsAction.DAILY)
                         }
                         RowDivider()
@@ -113,13 +119,15 @@ internal fun SettingsContent(
                 Section(R.string.settings_plan) {
                     SettingsGroup {
                         PlanOverview(settings.billingPlan, today) { onAction(SettingsAction.PLAN) }
-                        HorizontalDivider(color = colors.outlineVariant)
-                        warning()
+                        if (settings.billingPlan.hasAllowance) {
+                            HorizontalDivider(color = colors.outlineVariant)
+                            warning()
+                        }
                     }
                 }
                 Section(R.string.settings_tracking) {
                     SettingsGroup {
-                        Preference(Icons.Outlined.FileDownload, R.string.settings_export_csv,
+                        Preference(Icons.Outlined.FileDownload, R.string.settings_export_reports,
                             subtitle = stringResource(R.string.export_history_desc)) { onAction(SettingsAction.EXPORT) }
                         RowDivider()
                         Preference(Icons.Outlined.Lock, R.string.settings_storage, expanded = privacy, reducedMotion = reducedMotion) { privacy = !privacy }
@@ -239,8 +247,11 @@ private fun PlanOverview(plan: BillingPlan, today: Long, edit: () -> Unit) {
         onClick = edit).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(if (plan.interval == BillingInterval.MONTHLY) R.string.settings_plan_monthly
-                    else R.string.settings_plan_days, plan.allowanceGb), style = MaterialTheme.typography.headlineSmall)
+                val monthly = plan.interval == BillingInterval.MONTHLY
+                Text(if (plan.hasAllowance) stringResource(
+                    if (monthly) R.string.settings_plan_monthly else R.string.settings_plan_days, plan.allowanceGb)
+                else stringResource(if (monthly) R.string.plan_monthly_unlimited else R.string.plan_days_unlimited),
+                    style = MaterialTheme.typography.headlineSmall)
                 Text(window.label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
             Icon(Icons.Outlined.Edit, stringResource(R.string.billing_edit), Modifier.size(36.dp)
