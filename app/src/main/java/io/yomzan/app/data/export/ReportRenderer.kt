@@ -91,7 +91,8 @@ internal class ReportRenderer(
         context.getString(R.string.export_split, formatBytes(wifi), formatBytes(mobile))
 
     fun pdf(output: OutputStream) {
-        PdfDocument().use { document ->
+        val document = PdfDocument()
+        try {
             val pages = rows.chunked(PAGE_SIZE).ifEmpty { listOf(emptyList()) }
             pages.forEachIndexed { index, items ->
                 val page = document.startPage(PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, index + 1).create())
@@ -102,6 +103,8 @@ internal class ReportRenderer(
                 }
             }
             document.writeTo(output)
+        } finally {
+            document.close()
         }
     }
 
