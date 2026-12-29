@@ -6,7 +6,7 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
     android:description="@string/widget_goal_desc"
-    android:previewImage="@drawable/ic_chronicle_logo"
-    android:initialLayout="@layout/widget_chronicle_goal"
+    android:previewImage="@drawable/widget_preview_goal"
+    android:initialLayout="@layout/widget_yomzan_goal"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

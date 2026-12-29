@@ -1,200 +1,110 @@
-(function() {
-  'use strict';
+'use strict';
 
-  const GITHUB_REPO = 'zer0k7/Chronicle';
-  const API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
+const repository = 'https://github.com/zer0k7/Yomzan';
+const releaseAPI = 'https://api.github.com/repos/zer0k7/Yomzan/releases/latest';
+const versionPattern = /^v\d+\.\d+\.\d+$/;
+const downloads = document.querySelectorAll('[data-apk]');
+const statusLines = document.querySelectorAll('[data-status]');
+const notes = document.querySelector('#release-notes');
+const published = document.body.dataset;
+let checking;
 
-  let cachedRelease = null;
-  let cachedApkAsset = null;
+function statusText(message) {
+  statusLines.forEach(line => { line.textContent = message; });
+}
 
-  let toastTimer = null;
-  let toastFadeTimer = null;
-
-  function showToast(msg, isSuccess = false, duration = 3500) {
-    const toast = document.getElementById('toast');
-    if (!toast) return;
-    const span = toast.querySelector('.toast-text') || toast.querySelector('span');
-    if (span) span.textContent = msg;
-
-    if (toastTimer) clearTimeout(toastTimer);
-    if (toastFadeTimer) clearTimeout(toastFadeTimer);
-
-    if (isSuccess) {
-      toast.classList.add('success');
-    } else {
-      toast.classList.remove('success');
-    }
-
-    toast.classList.add('show');
-
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-      toastFadeTimer = setTimeout(() => {
-        toast.classList.remove('success');
-      }, 350);
-    }, duration);
+function showRelease(tag, date, bytes, body) {
+  const file = `yomzan-${tag}.apk`;
+  for (const link of downloads) {
+    link.href = `${repository}/releases/download/${tag}/${file}`;
+    link.download = file;
+    link.querySelector('span').textContent = link.dataset.label;
   }
 
-  async function fetchLatestRelease() {
-    try {
-      const res = await fetch(API_URL, {
-        headers: { 'Accept': 'application/vnd.github+json' }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      cachedRelease = data;
-      cachedApkAsset = data.assets && data.assets.find(a => a.name && a.name.endsWith('.apk'));
-      return data;
-    } catch (err) {
-      console.warn('GitHub API fetch failed, using fallback data:', err);
-      return null;
-    }
+  const parts = [tag];
+  if (bytes) parts.push(`${(bytes / 1048576).toFixed(1)} MiB`);
+  if (date && Number.isFinite(Date.parse(date))) {
+    parts.push(new Date(date).toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'
+    }));
   }
+  statusText(parts.join(' · '));
 
-  function formatMarkdown(text) {
-    if (!text) return '<p>No release notes provided.</p>';
-    
-    let html = text
-      .replace(/^### (.*$)/gim, '<h4>$1</h4>')
-      .replace(/^## (.*$)/gim, '<h3>$1</h3>')
-      .replace(/^# (.*$)/gim, '<h2>$1</h2>')
-      .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
-      .replace(/^\* (.*$)/gim, '<li>$1</li>')
-      .replace(/^- (.*$)/gim, '<li>$1</li>')
-      .replace(/^---$/gim, '<hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">')
-      .replace(/\n\n+/g, '<br/>');
-
-    html = html.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
-    html = html.replace(/<\/ul>\s*<ul>/g, '');
-
-    return html;
+  notes.hidden = false;
+  notes.querySelector('a').href = `${repository}/releases/tag/${tag}`;
+  const list = notes.querySelector('ul');
+  list.replaceChildren();
+  const highlights = (body || '').split(/^## Verification & Integrity/m)[0];
+  for (const line of highlights.split(/\r?\n/)) {
+    if (!/^[-*] /.test(line)) continue;
+    const item = document.createElement('li');
+    item.textContent = line.slice(2).replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+    list.append(item);
+    if (list.children.length === 6) break;
   }
+}
 
-  async function initPageData() {
-    const fallbackVersion = document.body.dataset.version || 'v1.0.9';
-    const fallbackDateStr = document.body.dataset.releaseDate || '2026-08-25';
-
-    const heroVersionEl = document.getElementById('hero-version');
-    const downloadVersionEl = document.getElementById('download-version');
-    const releaseDateEl = document.getElementById('release-date');
-    const fileSizeEl = document.getElementById('file-size');
-    const releaseNotesEl = document.getElementById('release-notes-body');
-
-    const release = await fetchLatestRelease();
-
-    if (release) {
-      const versionTag = release.tag_name || fallbackVersion;
-      const pubDate = release.published_at
-        ? new Date(release.published_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-        : fallbackDateStr;
-
-      if (heroVersionEl) heroVersionEl.textContent = versionTag;
-      if (downloadVersionEl) downloadVersionEl.textContent = versionTag;
-      if (releaseDateEl) releaseDateEl.textContent = pubDate;
-
-      if (cachedApkAsset && cachedApkAsset.size) {
-        const sizeMb = (cachedApkAsset.size / (1024 * 1024)).toFixed(1);
-        if (fileSizeEl) fileSizeEl.textContent = `${sizeMb} MB`;
-      } else {
-        if (fileSizeEl) fileSizeEl.textContent = '~2.0 MB';
-      }
-
-      if (releaseNotesEl && release.body) {
-        releaseNotesEl.innerHTML = formatMarkdown(release.body);
-      }
-    } else {
-      if (heroVersionEl) heroVersionEl.textContent = fallbackVersion;
-      if (downloadVersionEl) downloadVersionEl.textContent = fallbackVersion;
-      if (releaseDateEl) releaseDateEl.textContent = fallbackDateStr;
-      if (fileSizeEl) fileSizeEl.textContent = '~2.0 MB';
-      if (releaseNotesEl) {
-        releaseNotesEl.innerHTML = '<p>Conscious waking life calculations, ghost reflex loop detector, morning bed screen tracker, and hardened auto-updater.</p>';
-      }
+async function lookup() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch(releaseAPI, { signal: controller.signal, cache: 'no-cache' });
+    if (!response.ok && response.status !== 404) throw new Error('Release lookup failed');
+    const release = response.ok ? await response.json() : {};
+    const tag = release.tag_name;
+    const apk = release.assets?.find(asset => asset.name === `yomzan-${tag}.apk` && asset.size > 0);
+    if (!release.draft && !release.prerelease && versionPattern.test(tag) && apk) {
+      showRelease(tag, release.published_at, apk.size, release.body);
+      return;
     }
+    if (!downloads[0].download) statusText('The first Yomzan APK is coming soon.');
+  } catch {
+    if (!downloads[0].download) statusText('Couldn’t check for a download. Tap to retry.');
+  } finally {
+    clearTimeout(timer);
   }
+}
 
-  window.triggerDownload = async function(customUrl, customFilename, element) {
-    const btn = document.getElementById('download-btn');
-    const originalText = btn ? btn.innerHTML : 'Download APK';
+function refresh() {
+  if (!checking) checking = lookup().finally(() => { checking = null; });
+  return checking;
+}
 
-    if (btn) {
-      btn.textContent = 'Preparing Download...';
-      btn.disabled = true;
+// Use the workflow’s signed release immediately, even during GitHub API outages.
+if (versionPattern.test(published.version)) {
+  showRelease(published.version, published.releaseDate);
+} else {
+  statusText('Checking for the latest APK…');
+}
+refresh();
+
+for (const link of downloads) {
+  link.addEventListener('click', async event => {
+    if (link.download) return; // A native file link preserves the browser’s download handling.
+    event.preventDefault();
+    if (link.getAttribute('aria-busy') === 'true') return;
+    downloads.forEach(button => button.setAttribute('aria-busy', 'true'));
+    statusText('Checking for the latest APK…');
+    await refresh();
+    downloads.forEach(button => button.removeAttribute('aria-busy'));
+    if (link.download) link.click();
+    else {
+      downloads.forEach(button => { button.querySelector('span').textContent = 'Check again'; });
+      if (link.closest('header')) document.querySelector('#availability').scrollIntoView({block: 'center'});
     }
+  });
+}
 
-    try {
-      if (!cachedRelease && !customUrl) {
-        await fetchLatestRelease();
-      }
-
-      let downloadUrl = customUrl;
-      let filename = customFilename || 'chronicle-latest.apk';
-
-      if (!downloadUrl) {
-        if (cachedApkAsset && cachedApkAsset.browser_download_url) {
-          downloadUrl = cachedApkAsset.browser_download_url;
-          filename = cachedApkAsset.name;
-        } else {
-          const fallbackVersion = document.body.dataset.version || 'v1.0.9';
-          downloadUrl = `https://github.com/${GITHUB_REPO}/releases/download/${fallbackVersion}/chronicle-${fallbackVersion}.apk`;
-          filename = `chronicle-${fallbackVersion}.apk`;
-        }
-      }
-
-      showToast('Downloading ' + filename + '...', false, 4000);
-
-      // Silent hidden iframe download trigger (prevents any redirection or tab opening)
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none';
-      iframe.src = downloadUrl;
-      document.body.appendChild(iframe);
-
-      setTimeout(() => {
-        if (iframe && iframe.parentNode) {
-          iframe.parentNode.removeChild(iframe);
-        }
-      }, 60000);
-
-      if (btn) {
-        btn.textContent = 'Download Started';
-        setTimeout(() => {
-          btn.innerHTML = originalText;
-          btn.disabled = false;
-        }, 3000);
-      }
-
-      setTimeout(() => {
-        showToast('Download started successfully!', true, 2500);
-      }, 1200);
-    } catch (err) {
-      console.error('Download error:', err);
-      showToast('Download error. Please check your connection.', false, 3500);
-      if (btn) {
-        btn.textContent = 'Download APK';
-        btn.disabled = false;
-      }
+const features = document.querySelectorAll('.feature');
+const previews = document.querySelectorAll('.preview img');
+for (const feature of features) {
+  feature.addEventListener('toggle', () => {
+    if (!feature.open) return;
+    for (const item of features) {
+      if (item !== feature) item.open = false;
     }
-  };
-
-  // Accordion Toggle
-  window.toggleAccordion = function(id) {
-    const content = document.getElementById(id);
-    const trigger = document.querySelector(`[aria-controls="${id}"]`);
-    if (!content || !trigger) return;
-
-    const isOpen = content.classList.contains('open');
-    if (isOpen) {
-      content.classList.remove('open');
-      trigger.setAttribute('aria-expanded', 'false');
-    } else {
-      content.classList.add('open');
-      trigger.setAttribute('aria-expanded', 'true');
+    for (const preview of previews) {
+      preview.hidden = preview.id !== feature.dataset.screen;
     }
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPageData);
-  } else {
-    initPageData();
-  }
-})();
+  });
+}

@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Chronicle"
+rootProject.name = "Yomzan"
 include(":app")

@@ -1,4 +1,4 @@
-name: Chronicle Release
+name: Yomzan Release
 
 on:
   push:
@@ -31,49 +31,61 @@ jobs:
       - name: Grant Execute Permission for Gradle Wrapper
         run: chmod +x gradlew
 
-      - name: Extract Tag Version
-        id: tag_info
+      - name: Validate release tag
         run: |
-          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
-          echo "TAG_NAME=${TAG_VERSION}" >> $GITHUB_OUTPUT
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
 
-      - name: Decode Release Keystore
+      - name: Build signed release APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PATH: ${{ runner.temp }}/yomzan-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "KEYSTORE_BASE64 secret is not set. Cannot build a signed release."
-            echo "Please add the base64-encoded keystore as a GitHub secret named KEYSTORE_BASE64."
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 --decode > /tmp/chronicle-release.jks
-          echo "KEYSTORE_PATH=/tmp/chronicle-release.jks" >> $GITHUB_ENV
-          echo "KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
-          echo "KEY_ALIAS=${{ secrets.KEY_ALIAS }}" >> $GITHUB_ENV
-          echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> $GITHUB_ENV
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?}" "${KEYSTORE_PASSWORD:?}" "${KEY_ALIAS:?}" "${KEY_PASSWORD:?}"
+          umask 077
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          ./gradlew assembleRelease
 
-      - name: Build Signed Release APK
-        run: ./gradlew assembleRelease
-
-      - name: Rename and Prepare Release Artifact
+      - name: Verify signed APK and render release notes
         run: |
-          VERSION="${{ steps.tag_info.outputs.TAG_NAME }}"
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*.apk)
+          [[ ${#apks[@]} == 1 ]] || { echo "Expected exactly one release APK"; exit 1; }
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          [[ -x "$tools" ]] || { echo "Missing Android build tools"; exit 1; }
+          "$tools" verify "${apks[0]}"
+          badging=$("$(dirname "$tools")/aapt" dump badging "${apks[0]}")
+          package=$(grep '^package: ' <<< "$badging")
+          [[ "$package" == *"name='io.yomzan.app'"* ]]
+          [[ "$package" == *"versionName='${GITHUB_REF_NAME#v}'"* ]] || { echo "APK version differs from tag"; exit 1; }
           mkdir -p release_artifacts
-          find app/build/outputs/apk/release/ -name "*.apk" -exec cp {} release_artifacts/chronicle-v${VERSION}.apk \;
+          artifact="release_artifacts/yomzan-$GITHUB_REF_NAME.apk"
+          cp "${apks[0]}" "$artifact"
+          bash .github/scripts/render-release-notes.sh RELEASE_NOTES.md "$artifact"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release_artifacts/chronicle-v${{ steps.tag_info.outputs.TAG_NAME }}.apk
-          name: "Chronicle v${{ steps.tag_info.outputs.TAG_NAME }}"
+          name: ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
+          files: |
+            release_artifacts/yomzan-${{ github.ref_name }}.apk
+            release_artifacts/yomzan-${{ github.ref_name }}.apk.sha256
+            release_artifacts/yomzan-${{ github.ref_name }}.apk.sha512
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
 
       - name: Update Landing Page Version & Date
         run: |
-          TAG_VERSION="${{ steps.tag_info.outputs.TAG_NAME }}"
-          CURRENT_DATE=$(date +'%Y-%m-%d')
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          CURRENT_DATE=$(TZ=Asia/Kolkata date +'%Y-%m-%d')
 
           git config user.name "zer0k7"
           git config user.email "whoami@mailchat.me"
@@ -82,7 +94,10 @@ jobs:
           git reset --hard origin/main
           git pull origin main --rebase
 
-          # Update fallback data attributes in docs/index.html
+          # Embed native APK links so downloads work without scripts or the release API.
+          APK_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/yomzan-$GITHUB_REF_NAME.apk"
+          sed -i "s|data-apk href=\"[^\"]*\"|data-apk href=\"$APK_URL\"|g" docs/index.html
+          grep -Fq "data-apk href=\"$APK_URL\"" docs/index.html
           sed -i "s|data-version=\"[^\"]*\"|data-version=\"v$TAG_VERSION\"|g" docs/index.html
           sed -i "s|data-release-date=\"[^\"]*\"|data-release-date=\"$CURRENT_DATE\"|g" docs/index.html
 

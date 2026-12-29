@@ -6,6 +6,7 @@
 
 # Gradle files
 .gradle/
+debug.log
 build/
 app/build/
 

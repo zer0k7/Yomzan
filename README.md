@@ -1,218 +1,114 @@
-<div align="center">
-
-<img src="assets/logo.svg" alt="Chronicle Logo" width="120" height="120" />
-
-# Chronicle
-
-### Privacy-First Screen Time, Network Telemetry & Behavioral Analytics for Android
-
-[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026--35)-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
-[![Language](https://img.shields.io/badge/Language-Kotlin%20100%25-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![UI Toolkit](https://img.shields.io/badge/UI-Jetpack%20Compose%20%7C%20Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20MVVM-FF6F00?style=flat-square)](https://developer.android.com/topic/architecture)
-[![CI Pipeline](https://img.shields.io/github/actions/workflow/status/zer0k7/Chronicle/ci.yml?branch=main&label=CI%20Build&style=flat-square)](https://github.com/zer0k7/Chronicle/actions)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
-[![Release ABI](https://img.shields.io/badge/ABI-arm64--v8a%20(Production)-00E5FF?style=flat-square)](https://github.com/zer0k7/Chronicle/releases)
-
----
+<h1 align="center"><img src="assets/banner.png" alt="Yomzan — Screen time and data usage for Android" width="100%"></h1>
 
 <p align="center">
-  <b>Chronicle</b> is a high-density, local-first Android application designed to track, analyze, and psychologically reconstruct your digital consumption patterns. Built with an always-on wallpaper aesthetic, Chronicle transforms raw device telemetry into actionable intelligence: conscious life calculations, ghost reflex loop detection, predictive burnout forecasts, continuous doomscroll radar, per-app Wi-Fi/Mobile SIM/Hotspot data monitoring, interactive 24-hour network canvases, and dynamic Material You home screen widgets.
+  <strong>Keep a daily record of your screen time and data usage on your phone.</strong><br>
+  Find usage spikes, check your mobile plan and export any date range.
 </p>
 
-</div>
+<p align="center">
+  <a href="https://github.com/zer0k7/Yomzan/releases"><strong>Releases</strong></a> &nbsp; · &nbsp;
+  <a href="docs/GUIDE.md">Guide</a> &nbsp; · &nbsp;
+  <a href="PRIVACY.md">Privacy</a> &nbsp; · &nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
----
+<p align="center">
+  <a href="assets/screenshots/timeline.png"><img src="assets/screenshots/timeline.png" width="155" hspace="2" vspace="4" alt="Timeline — Daily screen time, hourly activity and app goals"></a>
+  <a href="assets/screenshots/analytics.png"><img src="assets/screenshots/analytics.png" width="155" hspace="2" vspace="4" alt="Analytics — Launch counts by category and changes from the previous week"></a>
+  <a href="assets/screenshots/data.png"><img src="assets/screenshots/data.png" width="155" hspace="2" vspace="4" alt="Data — Daily mobile and Wi-Fi totals, hourly traffic and budget"></a>
+  <a href="assets/screenshots/settings.png"><img src="assets/screenshots/settings.png" width="155" hspace="2" vspace="4" alt="Settings — Theme, accent, daily goals and mobile plan"></a>
+</p>
 
-## Architectural Comparison: Chronicle Pro Suite vs Stock Wellbeing
+*Open any image for the full view. These are Compose previews with sample data and example app icons.*
 
-| Capability | Default System Wellbeing | Chronicle Pro Engine |
-|---|:---:|:---:|
-| **Hourly 24-Hour Timeline** | Single static total | **Interactive 24-column tap-to-filter canvas** |
-| **Network & Data Telemetry** | Basic system carrier total | **Per-app Wi-Fi, Mobile SIM, Rx/Tx & Hotspot tracking** |
-| **Hourly Network Traffic Canvas** | Not available | **24-hour dual-stream Wi-Fi vs Mobile SIM spike canvas** |
-| **Multi-Day Bandwidth Charts** | Not available | **7-day to 30-day historical progression curves** |
-| **Overnight Sleep Drain Detector** | Not available | **Detects silent background cellular/battery drain (00:00 - 07:00 IST)** |
-| **Wi-Fi Preferred App Warnings** | Not available | **Tags bandwidth-heavy apps with amber cellular warnings** |
-| **Live Network Speed Meter** | Not available | **Optional real-time transfer rate foreground service** |
-| **Screen Time Forecast & Burnout** | Not available | **End-of-day projection and 4-tier cognitive fatigue risk score** |
-| **Continuous Doomscroll Radar** | Not available | **Prolonged session detector with 20-20-20 optic rest timer** |
-| **Distraction Cascade Analyzer** | Not available | **Reveals sequential rabbit-hole triggers (e.g. WhatsApp to Instagram)** |
-| **Carrier Quota Depletion Radar** | Not available | **Live data burn rate (MB/hr) and projected exhaustion time** |
-| **Weekly Executive Briefing** | Generic recap | **Executive scorecard with conscious hours reclaimed & efficiency score** |
-| **Digital Zen Shield** | Hard stock block | **Mindful reflection prompt with 15-second conscious friction timer** |
-| **Dynamic Material You Widgets** | Generic / None | **5 bespoke widgets extracting live wallpaper colors (Android 12+)** |
-| **App Detail Drill-Down Dossier** | Basic total minutes | **24h activity strip, 7d trajectory, ghost opens & budget slider** |
-| **Removed App Preservation** | Wiped upon uninstall | **100% historical usage retained and categorized** |
-| **Data Export** | Restricted | **Paginated vector PDF, high-res PNG & Full CSV export** |
-| **Privacy & Telemetry** | Cloud account binding | **100% on-device local Room storage, zero network tracking** |
+<details>
+<summary><strong>Timeline from one hour to a full year</strong></summary>
 
----
+<p align="center">
+  <a href="assets/screenshots/hour.png"><img src="assets/screenshots/hour.png" width="155" hspace="2" vspace="4" alt="One hour — App activity for the selected hour starting at 19:00 IST"></a>
+  <a href="assets/screenshots/week.png"><img src="assets/screenshots/week.png" width="155" hspace="2" vspace="4" alt="Week — Daily screen time across seven recorded days"></a>
+  <a href="assets/screenshots/month.png"><img src="assets/screenshots/month.png" width="155" hspace="2" vspace="4" alt="Month — Screen time by day in December"></a>
+  <a href="assets/screenshots/year.png"><img src="assets/screenshots/year.png" width="155" hspace="2" vspace="4" alt="Year — Monthly screen time and recorded days for the year"></a>
+</p>
 
-## Core Feature Suite
+</details>
 
-### 1. Network Data, Wi-Fi & Cellular Telemetry Suite
-Monitor your daily and historical bandwidth consumption with precise hardware-level segmentation:
-* **Wi-Fi vs Mobile SIM Split:** Mathematical separation without double-counting; standalone Mobile Hotspot & Tethering tracking via kernel `UID_TETHERING`.
-* **24-Hour Hourly Network Canvas:** Interactive 24-column bar chart for Day view displaying hourly Wi-Fi vs Mobile data spikes with tap-to-filter app breakdowns.
-* **Multi-Day Historical Bandwidth Chart:** 7-day to 30-day bandwidth trend graphs for Week and Month views.
-* **Category Bandwidth Distribution Bar:** Proportional visualization across Streaming, Social, Productivity, Gaming, Communication, and System categories.
-* **Overnight Sleep Drain Detector:** Identifies and isolates silent background cellular and Wi-Fi data drains occurring during sleep hours (00:00 to 07:00 IST).
-* **Wi-Fi Preferred App Flags:** Mark heavy apps as Wi-Fi preferred with amber warning badges when consuming mobile data.
-* **Live Network Speed Meter:** Optional lightweight foreground service delivering real-time transfer rates (KB/s, MB/s) in the notification shade.
-* **Carrier Data Quota & Billing Cycle:** Daily mobile data limits, billing cycle anchor days, and custom warning thresholds.
-* **Dedicated Data Export:** Export custom date ranges as paginated vector PDFs or high-resolution PNG summary images.
+<details>
+<summary><strong>App comparisons, categories and exports</strong></summary>
 
-### 2. Dynamic Material You Home Screen Widgets (5 Bespoke Widgets)
-Built with Android 12+ (API 31+) dynamic wallpaper color extraction (`@android:color/system_*` tokens) and smooth dark/light theme adaptation:
-1. **Daily Command Center (4x2 / 4x3):** Big bold screen time, daily goal progress ring, `% of goal reached`, and top 3 most-used apps with duration indicators.
-2. **Live Network Telemetry (3x2 / 4x2):** Grand total bandwidth, dedicated Mobile SIM vs Wi-Fi telemetry cards, and daily quota progress gauge.
-3. **Digital Zen & Focus (2x2):** Focused gauge with screen time, goal progress bar, and mindful state indicator (*Disciplined Flow*, *Nearing Budget*, *Over Budget*).
-4. **Habits & Ghost Reflex Monitor (4x2):** Total device unlocks, pickup frequency rate (*Every 15m*), and ghost reflex micro-checks (<30s).
-5. **At-a-Glance Telemetry Pill (2x1 / 3x1):** Sleek horizontal pill displaying Screen Time on the left and Total Data Bandwidth on the right.
+<p align="center">
+  <a href="assets/screenshots/today.png"><img src="assets/screenshots/today.png" width="155" hspace="2" vspace="4" alt="Today — Most opened app and time per launch"></a>
+  <a href="assets/screenshots/categories.png"><img src="assets/screenshots/categories.png" width="155" hspace="2" vspace="4" alt="Categories — Seven days of screen time by app category"></a>
+  <a href="assets/screenshots/compare.png"><img src="assets/screenshots/compare.png" width="155" hspace="2" vspace="4" alt="Compare apps — Time and launches for Messages and Music side by side"></a>
+  <a href="assets/screenshots/export.png"><img src="assets/screenshots/export.png" width="155" hspace="2" vspace="4" alt="Export — Selected date, data total, report formats and separate save and share actions"></a>
+</p>
 
-### 3. Cognitive & Telemetry Intelligence Engines
-* **Screen Time Forecast & Cognitive Burnout Index:** Real-time predictive pacing calculating projected end-of-day screen time and evaluating cognitive fatigue into a 4-tier Burnout Risk score (*Low*, *Moderate*, *Elevated*, *High*).
-* **Continuous Doomscroll Radar:** Prolonged session detector that flags un-interrupted app usage (>30m) and launches an interactive **20-20-20 Eye Rest Reset** timer.
-* **Distraction Cascade & Habit Loop Analyzer:** Discovers sequential app-launch rabbit holes (*Trigger App -> Destination App*, e.g., WhatsApp immediately triggering Instagram).
-* **Carrier Quota Depletion Radar:** Computes live cellular burn rate (MB/hr) and projects the exact minute your mobile quota will run out.
-* **Weekly Executive Briefing Card:** Executive scorecard in Week view reviewing conscious hours reclaimed, longest focus streak, top distraction trigger, and digital efficiency rating.
-* **Digital Zen Shield:** Mindful reflection pause with deep breathing prompts and a 15-second friction extension timer for app limits.
+</details>
 
-### 4. Application Detail Drill-Down Dossier
-Tap any application on the Timeline or Analytics screen to open a modal dossier sheet:
-* **24-Hour Single-App Profile:** Hourly bar strip displaying the exact hours an app was used today.
-* **7-Day Trajectory Chart:** Multi-day historical trend analysis for individual applications.
-* **Micro-Check Loop Detector:** Identifies and counts unconscious reflex opens lasting under 30 seconds.
-* **Custom App Overrides:** Reclassify categories, set individual daily minute budgets, toggle distraction flags, and mark Wi-Fi preferred status.
+<details>
+<summary><strong>Mobile plans, app traffic and download estimates</strong></summary>
 
-### 5. Mindful Discipline Streaks Engine
-* **Goal Compliance Streak:** Consecutive days staying within your daily screen time budget.
-* **Morning Shield Streak:** Consecutive days protecting your morning baseline from social and gaming feeds within 45 minutes of waking.
-* **Sleep Sanctuary Streak:** Consecutive days protecting the hour before bedtime from late-night screen intrusion.
-* **All-Time Record:** Tracks and preserves your longest recorded discipline streak.
+<p align="center">
+  <a href="assets/screenshots/app-data.png"><img src="assets/screenshots/app-data.png" width="155" hspace="2" vspace="4" alt="App traffic — Mobile, Wi-Fi, downloads, uploads and Prefer Wi-Fi for Photos"></a>
+  <a href="assets/screenshots/billing.png"><img src="assets/screenshots/billing.png" width="155" hspace="2" vspace="4" alt="Edit plan — Start date, 28-day renewal interval and mobile allowance"></a>
+  <a href="assets/screenshots/cycle.png"><img src="assets/screenshots/cycle.png" width="155" hspace="2" vspace="4" alt="Billing cycle — Mobile data remaining and next renewal date"></a>
+  <a href="assets/screenshots/estimate.png"><img src="assets/screenshots/estimate.png" width="155" hspace="2" vspace="4" alt="Plan a download — Estimated daily allowance after a 2.5 GB download"></a>
+</p>
 
-### 6. Full CSV, PDF & Infographic Exporter
-* **CSV Data Exporter:** One-tap export of historical usage records with dates, packages, categories, durations, and timestamps via Android `FileProvider`.
-* **Paginated Vector PDF:** Multi-page reports with thematic color palettes, category distribution charts, and data breakdowns.
-* **Shareable Infographics:** High-resolution PNG summary cards rendered directly on-device.
+</details>
 
-### 7. Iron Discipline App Limits & Blocker Suite
-* **Hardcore App Restrictions:** Set daily minute budgets per application with live foreground polling via `AppLimitMonitorService`.
-* **Iron Discipline Mode (No Bypass):** Complete app lockout with zero bypass mechanisms until 12:00 AM IST.
-* **Cognitive Typing Challenge:** Type a 200-character mindful passage with zero mistakes and disabled auto-correct to unlock 5 minutes of emergency access.
-* **Strict Math Challenge:** Solve 5 consecutive multi-digit multiplication problems in sequence with streak reset penalties.
-* **Smart App Limits Sub-Screen:** Searchable installed apps categorized into active limits vs unconstrained apps with dynamic progress bars.
+<details>
+<summary><strong>Setup, appearance and history controls</strong></summary>
 
----
+<p align="center">
+  <a href="assets/screenshots/welcome.png"><img src="assets/screenshots/welcome.png" width="155" hspace="2" vspace="4" alt="Welcome — Yomzan introduction"></a>
+  <a href="assets/screenshots/usage-access.png"><img src="assets/screenshots/usage-access.png" width="155" hspace="2" vspace="4" alt="Usage Access — Explanation before opening Android settings"></a>
+  <a href="assets/screenshots/appearance.png"><img src="assets/screenshots/appearance.png" width="155" hspace="2" vspace="4" alt="Appearance — Light, dark, AMOLED and dynamic color choices"></a>
+  <a href="assets/screenshots/privacy.png"><img src="assets/screenshots/privacy.png" width="155" hspace="2" vspace="4" alt="History — Export history, clear records and check for updates"></a>
+</p>
 
-## System Architecture
+</details>
 
-Chronicle is built according to Modern Android Architecture standards, enforcing strict layer separation:
+<details>
+<summary><strong>Seven home screen widgets</strong></summary>
 
-```
-                  +-------------------------------------------------+
-                  |               Presentation Layer                |
-                  |     Jetpack Compose + Material 3 + ViewModels   |
-                  +-------------------------------------------------+
-                                           |
-                                           v
-                  +-------------------------------------------------+
-                  |                  Domain Layer                   |
-                  |   Use Cases, Intelligence Engines, Contracts    |
-                  +-------------------------------------------------+
-                                           |
-                                           v
-                  +-------------------------------------------------+
-                  |                   Data Layer                    |
-                  |   Room DB  |  DataStore  | NetworkStats Engine  |
-                  +-------------------------------------------------+
-                                           |
-                                           v
-                  +-------------------------------------------------+
-                  |              Background Services                |
-                  |   WorkManager | LiveSpeedService | AlarmManager |
-                  +-------------------------------------------------+
+<p align="center"><img src="assets/widgets.png" alt="Widgets for screen time, time left, top apps, hourly activity, mobile data, unlocks and combined totals" width="720"></p>
+
+</details>
+
+## Explore the app
+
+| Screen | What you can do |
+| --- | --- |
+| <img src="assets/icons/timeline.svg" width="18" alt=""> **Timeline** | Tap an hour to see its app breakdown. Pick a month or year to put that day in context. |
+| <img src="assets/icons/analytics.svg" width="18" alt=""> **Analytics** | Switch between **Screen time** and **Launches**. Compare two apps or check **What changed** against the previous period. |
+| <img src="assets/icons/data.svg" width="18" alt=""> **Data** | Select **Mobile**, **Wi-Fi** or **Hotspot**. Open an app to see uploads and downloads. **Prefer Wi-Fi** flags its mobile usage. Enter a file size in **Cycle** to preview the remaining balance and daily allowance. |
+| <img src="assets/icons/settings.svg" width="18" alt=""> **Settings** | Set daily goals and plan renewals, choose a theme or save your full history as CSV. |
+
+**Keep your history.** Yomzan stores daily records locally with no automatic expiry. Saved totals include **Removed Apps**. Use **Export** on Timeline, Analytics or Data to save the current selection as PDF, PNG or CSV.
+
+**Read the totals.** Android may delay network figures, group traffic from removed apps or omit hotspot details. Hotspot traffic counts once in the total. [How Yomzan counts usage](docs/GUIDE.md#data-usage)
+
+## Get started
+
+**Android 8.0+** · **ARM64** (`arm64-v8a`) · **All dates in IST** (UTC+05:30)
+
+1. Open [GitHub Releases](https://github.com/zer0k7/Yomzan/releases) and look for `yomzan-vX.Y.Z.apk`. If only Chronicle files appear, a Yomzan APK hasn’t been published yet. [Check the download](docs/GUIDE.md#verify-a-download) before installing.
+2. Grant **Usage Access** in Android settings, then return to choose your theme and accent. No account is required.
+3. For mobile tracking, open **Settings → Mobile plan** and enter your plan’s start date, renewal interval and allowance. The optional silent 90% warning is off by default.
+
+**Moving from Chronicle?** Export your history before removing Chronicle. Yomzan installs separately as `io.yomzan.app` and can’t import the old database or its exports.
+
+## Development
+
+[![CI](https://github.com/zer0k7/Yomzan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zer0k7/Yomzan/actions/workflows/ci.yml)
+
+Yomzan uses Kotlin, Jetpack Compose, Material 3, Hilt, Room and WorkManager. With JDK 17 and Android SDK Platform 35 installed, run the checks from the repository root.
+
+```sh
+bash ./gradlew testDebugUnitTest lint
 ```
 
-* **Presentation Layer:** Declarative UI with Jetpack Compose, Material You dynamic color extraction, custom-themed dialogs, and navigation rail / floating navigation bars.
-* **Domain Layer:** Clean business use cases for timeline aggregation, streak evaluation, data usage filtering, predictive telemetry forecasting, and report generation.
-* **Data Layer:** Room database for persistent usage snapshots and custom overrides, DataStore for preferences, and `NetworkStatsDataSource` querying platform `NetworkStatsManager`.
-* **Background Tasks:** WorkManager synchronization, foreground speed services, and deterministic AlarmManager execution for Indian Standard Time (IST, UTC+5:30) notification schedules.
+On Windows, run `.\gradlew.bat testDebugUnitTest lint`. See the [contributor guide](CONTRIBUTING.md) for the project layout, build instructions and device checks.
 
----
-
-## Security & Privacy Framework
-
-* **Zero Telemetry:** No analytics SDKs, trackers, or network logging libraries are bundled.
-* **Local-First Processing:** All usage statistics calculations occur strictly on-device on background IO coroutine dispatchers.
-* **Hardened Manifest:** Application backup is explicitly disabled (`android:allowBackup="false"`), and release builds enforce `android:debuggable="false"`.
-* **Scoped Storage & FileProvider:** Exported reports and temporary update files are accessed exclusively through strict `FileProvider` content URIs.
-* **R8 Minification:** Production releases are minified, resource-shrunk, and obfuscated using optimized ProGuard/R8 configurations.
-
----
-
-## Technical Specifications
-
-| Parameter | Specification |
-|---|---|
-| **Language** | Kotlin 100% |
-| **Minimum SDK** | Android 8.0 (API Level 26) |
-| **Target / Compile SDK** | Android 15 (API Level 35) |
-| **Primary ABI** | arm64-v8a (64-bit production release) |
-| **Timezone Reference** | Indian Standard Time — IST (UTC+5:30) |
-| **Dependency Injection** | Dagger Hilt |
-| **Database** | SQLite via AndroidX Room (Schema v3) |
-| **Concurrency** | Kotlin Coroutines & Reactive StateFlow |
-
----
-
-## Permissions Overview
-
-| Permission | Scope & Purpose |
-|---|---|
-| `PACKAGE_USAGE_STATS` | System permission granting read access to foreground session timestamps, launches, and usage telemetry. |
-| `POST_NOTIFICATIONS` | Required on Android 13+ to deliver scheduled daily summaries, live speed meter, and reality-check alerts. |
-| `QUERY_ALL_PACKAGES` | Allows mapping package identifiers to installed application labels and high-resolution icons. |
-| `SCHEDULE_EXACT_ALARM` & `USE_EXACT_ALARM` | Guarantees deterministic notification execution at configured user times. |
-| `ACCESS_NETWORK_STATE` | Allows querying active network interface states for Wi-Fi and Mobile data monitoring. |
-| `FOREGROUND_SERVICE_DATA_SYNC` | Allows running the optional real-time network speed meter and app limit monitor. |
-| `SYSTEM_ALERT_WINDOW` | Allows displaying the full-screen blocker overlay when an app limit is reached. |
-| `BIND_NOTIFICATION_LISTENER_SERVICE` | Optional access for Attention Fragmentation Radar and bait-and-switch reflex detection. |
-| `REQUEST_INSTALL_PACKAGES` | Allows installing downloaded Chronicle updates directly from within the app. |
-| `WRITE_EXTERNAL_STORAGE` | Scoped to Android 8.0–9.0 (API 26–28) for legacy image export; modern Android uses Scoped Storage with zero storage permissions. |
-
----
-
-## Building from Source
-
-### Prerequisites
-* JDK 17 (Eclipse Temurin or OpenJDK)
-* Android SDK Platform 35
-* Gradle 8.8+
-
-### Compilation Commands
-
-To build the signed production release APK:
-
-```bash
-./gradlew assembleRelease
-```
-
-To run the local unit test suite:
-
-```bash
-./gradlew testDebugUnitTest
-```
-
-To run Android lint analysis:
-
-```bash
-./gradlew lint
-```
-
----
-
-## License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for complete details.
+[Get help](SUPPORT.md) · [Report a bug](https://github.com/zer0k7/Yomzan/issues/new/choose) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [MIT license](LICENSE)

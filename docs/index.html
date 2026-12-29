@@ -2,297 +2,179 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Chronicle — Screen Time Tracker</title>
-  
-  <meta name="description" content="Chronicle — accurate Android screen time tracker. IST-anchored, offline, privacy-first. Free and open source.">
-  <meta property="og:title" content="Chronicle — Screen Time Tracker">
-  <meta property="og:description" content="Accurate IST-anchored screen time tracking for Android. Deleted apps never lose their history. Export PDF reports.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Yomzan — Screen time and data usage</title>
+
+  <meta name="description" content="Track screen time, mobile data and Wi-Fi on Android. Keep daily records on your device and export PDF, PNG or CSV reports with Yomzan.">
+  <meta property="og:title" content="Yomzan — Screen time and data usage">
+  <meta property="og:description" content="Track screen time, mobile data and Wi-Fi on Android. Keep daily records on your device and export PDF, PNG or CSV reports with Yomzan.">
   <meta property="og:image" content="https://nexvara.in/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Yomzan — Screen time and data usage">
   <meta property="og:url" content="https://nexvara.in">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Chronicle — Screen Time Tracker">
-  <meta name="twitter:description" content="Accurate IST-anchored screen time tracking for Android. 100% offline, privacy-first.">
+  <meta name="twitter:title" content="Yomzan — Screen time and data usage">
+  <meta name="twitter:description" content="Track screen time, mobile data and Wi-Fi on Android. Keep daily records on your device and export PDF, PNG or CSV reports with Yomzan.">
   <meta name="twitter:image" content="https://nexvara.in/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Yomzan — Screen time and data usage">
+  <meta name="theme-color" content="#fafbff">
   <link rel="canonical" href="https://nexvara.in">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/logo.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 
-  <!-- Google Font (Swap + Fallback) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
-
-<body data-version="v1.7.0" data-release-date="2026-10-05">
-
-  <!-- 1. Header / Nav -->
-  <header class="header">
-    <div class="container">
-      <nav class="nav" aria-label="Main Navigation">
-        <a href="#" class="nav-brand" aria-label="Chronicle Home">
-          <img src="assets/logo.svg" alt="Chronicle Logo" class="nav-logo" width="36" height="36">
-          <span class="nav-title">Chronicle</span>
-        </a>
-        <a href="#download" class="nav-cta" onclick="triggerDownload(); return false;">
-          <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18">
-            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
-          </svg>
-          Download
-        </a>
-      </nav>
-    </div>
+<body id="home" data-version="" data-release-date="">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 5 4.5 9 8.5 11 4-2 8.5-6 8.5-11V5L12 2Z"/><path d="m8.5 11.5 2.5 2.6 4.5-4.8"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="m6 6-5 6 5 6m12-12 5 6-5 6M14.5 3l-5 18"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="m2 2 20 20M2 9a15 15 0 0 1 4.7-2.7M10.7 5.2A16 16 0 0 1 22 9M5.5 12.5a11 11 0 0 1 4.6-2.2m5.3.3a10 10 0 0 1 3.1 1.9M9 16a5 5 0 0 1 6 0M12 20h.01"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a7 6 0 0 1 7-6h2c3 0 6 2 7 5m-3-3 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20v-6m5 6V7m6 13V4m5 16v-9"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M7 3v17m-5-5 5 5 5-5M17 21V4m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="m5 4 2.4 4M19 4l-2.4 4"/><path fill="currentColor" stroke="none" d="M.5 17a11.5 11 0 0 1 23 0Z"/><path stroke="white" stroke-width="2.2" d="M7 13h.01M17 13h.01"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a href="#home" class="brand"><img src="assets/logo.svg" width="42" height="42" alt="">Yomzan</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/zer0k7/Yomzan">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+    </nav>
+    <a class="cta" data-apk href="#availability" data-label="Download"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Download</span></a>
   </header>
-
-  <main>
-    <!-- 2. Hero Section -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          
-          <!-- Left Column: Copy & Actions -->
-          <div class="hero-content">
-            <div class="hero-badge-wrap">
-              <span class="hero-badge-dot"></span>
-              <span class="hero-badge-text">Latest Release: <span id="hero-version">v1.7.0</span></span>
-            </div>
-
-            <h1 class="hero-title">Your screen time.<br>Honestly tracked.</h1>
-            <p class="hero-subtitle">A local-first Android screen time tracker with interactive 24-hour timeline inspection, conscious waking life calculations, and deep psychological habit analytics.</p>
-
-            <div class="hero-actions">
-              <button class="btn btn-primary" onclick="triggerDownload()">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-                </svg>
-                Download APK
-              </button>
-
-              <a href="https://github.com/zer0k7/Chronicle" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                <svg class="btn-icon" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                </svg>
-                View on GitHub
-              </a>
-            </div>
-
-            <div class="hero-meta-row">
-              <div class="hero-meta-item">
-                <svg class="hero-meta-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                <span>Android 8.0+ (API 26–35)</span>
-              </div>
-              <div class="hero-meta-item">
-                <svg class="hero-meta-icon" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                <span>100% Offline & Private</span>
-              </div>
-              <div class="hero-meta-item">
-                <svg class="hero-meta-icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 14.93V18h-2v-1.07A7 7 0 015.07 11H6a6 6 0 0012 0h.93A7 7 0 0113 16.93zM11 6h2v6h-2z"/></svg>
-                <span>IST Anchored</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Column: Interactive Phone Mockup Frame -->
-          <div class="mockup-wrapper">
-            <div class="phone-frame" aria-hidden="true">
-              <div class="phone-status-bar">
-                <span>09:41</span>
-                <span>IST • 100%</span>
-              </div>
-
-              <!-- Main Hero Metric Card -->
-              <div class="phone-card">
-                <div class="phone-card-title">TODAY'S SCREEN TIME</div>
-                <div class="phone-card-val">3h 42m</div>
-                <div class="phone-card-sub">23.1% of conscious waking life</div>
-                
-                <!-- 24-Hour Timeline Bar Chart Mockup -->
-                <div class="timeline-mock-grid">
-                  <div class="timeline-bar" style="height: 10%;"></div>
-                  <div class="timeline-bar" style="height: 5%;"></div>
-                  <div class="timeline-bar" style="height: 0%;"></div>
-                  <div class="timeline-bar" style="height: 0%;"></div>
-                  <div class="timeline-bar" style="height: 15%;"></div>
-                  <div class="timeline-bar" style="height: 25%;"></div>
-                  <div class="timeline-bar" style="height: 40%;"></div>
-                  <div class="timeline-bar" style="height: 35%;"></div>
-                  <div class="timeline-bar active" style="height: 85%;"></div>
-                  <div class="timeline-bar active" style="height: 95%;"></div>
-                  <div class="timeline-bar" style="height: 60%;"></div>
-                  <div class="timeline-bar" style="height: 45%;"></div>
-                  <div class="timeline-bar" style="height: 70%;"></div>
-                  <div class="timeline-bar active" style="height: 90%;"></div>
-                  <div class="timeline-bar" style="height: 50%;"></div>
-                  <div class="timeline-bar" style="height: 30%;"></div>
-                  <div class="timeline-bar" style="height: 40%;"></div>
-                  <div class="timeline-bar" style="height: 65%;"></div>
-                  <div class="timeline-bar" style="height: 75%;"></div>
-                  <div class="timeline-bar" style="height: 40%;"></div>
-                  <div class="timeline-bar" style="height: 20%;"></div>
-                  <div class="timeline-bar" style="height: 10%;"></div>
-                  <div class="timeline-bar" style="height: 5%;"></div>
-                  <div class="timeline-bar" style="height: 0%;"></div>
-                </div>
-              </div>
-
-              <!-- Habit Analytics Mini Cards -->
-              <div class="phone-mini-stat-grid">
-                <div class="phone-mini-stat">
-                  <div class="phone-mini-stat-label">Ghost Opens</div>
-                  <div class="phone-mini-stat-num">18 checks</div>
-                </div>
-                <div class="phone-mini-stat">
-                  <div class="phone-mini-stat-label">Morning Bed</div>
-                  <div class="phone-mini-stat-num">24 mins</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="copy">
+        <p class="eyebrow"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-android"/></svg> Open source for Android</p>
+        <h1 id="headline">Your time.<br>Your data.<br><span>In focus.<svg aria-hidden="true" viewBox="0 0 360 30" preserveAspectRatio="none"><path d="M4 25Q150 -4 355 14Q170 7 7 30Z" fill="currentColor"/></svg></span></h1>
+        <p class="intro">Track screen time, mobile data and Wi-Fi by app. Keep your history on your phone and export any date range.</p>
+        <div class="actions">
+          <a class="cta" data-apk href="#availability" data-label="Download APK"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Download APK</span></a>
+          <a href="#features" class="more">Explore features <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></a>
         </div>
+        <p class="meta" id="availability">Android 8.0+ · ARM64 <span data-status role="status"></span></p>
+        <noscript>Use Download APK when a signed Yomzan release is available.</noscript>
+      </div>
+
+      <figure class="art" aria-label="Yomzan Timeline with sample usage">
+        <div class="disc"></div>
+        <svg class="orbit" viewBox="0 0 600 640" fill="none" aria-hidden="true">
+          <g transform="rotate(-32 300 320)">
+            <ellipse cx="300" cy="320" rx="331" ry="162" stroke="#7c88fa" stroke-width="1.5"/>
+            <circle cx="55" cy="429" r="8" fill="#384bea"/>
+            <circle cx="593" cy="245" r="12" fill="#c4ff50"/>
+          </g>
+          <path d="m141 110-12-28m-7 45-30-15m72-15 1-20" stroke="#3043ea" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <div class="phone">
+          <div class="display">
+            <div class="system" aria-hidden="true">9:41<span></span><svg viewBox="0 0 44 12" fill="currentColor"><path d="M0 10 11 1v9zM14 4q6-5 12 0l-6 7z"/><rect x="29" y="2" width="13" height="8" rx="2"/><path d="M43 4h1v4h-1z"/></svg></div>
+            <img src="assets/timeline.png" width="390" height="860" fetchpriority="high" alt="Yomzan’s hourly timeline and app breakdown for a sample day">
+          </div>
+        </div>
+        <div class="reading time" aria-hidden="true">
+          <div class="meter"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-time"/></svg></div>
+          <div>Screen time<strong>2h 54m</strong></div>
+        </div>
+        <div class="reading network" aria-hidden="true">
+          <div><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-transfer"/></svg> Data used</div>
+          <strong>2.42 GB</strong>
+          <svg viewBox="0 0 145 38" aria-hidden="true">
+            <path d="M4 34v-4m10 4V22m10 12V15m10 19V25m10 9V11m10 23V4m10 30V19m10 15V24m10 10V12m10 22V8m10 26v-8m10 8V17m10 17V7m10 27V14m10 20V23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </figure>
+    </section>
+
+    <ul class="benefits wrap">
+      <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-shield"/></svg> On-device storage</li>
+      <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-user"/></svg> No account needed</li>
+      <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-offline"/></svg> Works offline</li>
+      <li><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-open"/></svg> MIT licensed</li>
+    </ul>
+    <section class="features wrap" id="features" aria-labelledby="tour">
+      <figure class="preview">
+        <img id="hour" src="assets/hour.png" alt="App breakdown for the selected hour" width="390" height="860" loading="lazy">
+        <img hidden id="analytics" src="assets/analytics.png" alt="Weekly launches by app category" width="390" height="860" loading="lazy">
+        <img hidden id="cycle" src="assets/cycle.png" alt="Mobile allowance remaining this cycle" width="390" height="860" loading="lazy">
+        <img hidden id="export" src="assets/export.png" alt="Report date, formats and save options" width="390" height="860" loading="lazy">
+        <figcaption>App preview with sample data</figcaption>
+      </figure>
+      <div class="tour">
+        <h2 id="tour">A closer look<br>at <em>your day.</em></h2>
+        <details class="feature" name="feature" data-screen="hour" open>
+          <summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-time"/></svg>Zoom into any hour</summary>
+          <p>Tap a peak on your timeline to see which apps you used. Step back through weeks, months and years of saved records.</p>
+        </details>
+        <details class="feature" name="feature" data-screen="analytics">
+          <summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chart"/></svg>Compare your apps</summary>
+          <p>Check screen time and launches side by side. See what changed since the previous week, even for apps you’ve removed.</p>
+        </details>
+        <details class="feature" name="feature" data-screen="cycle">
+          <summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-transfer"/></svg>Stay within your data plan</summary>
+          <p>Separate mobile, Wi-Fi and hotspot usage. Set a monthly or 28-day cycle and see what a download would leave for the rest of it.</p>
+        </details>
+        <details class="feature" name="feature" data-screen="export">
+          <summary><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-file"/></svg>Take your reports with you</summary>
+          <p>Save your selected dates and apps as a PDF, PNG or CSV. You can also export your full daily history as a spreadsheet-friendly CSV.</p>
+        </details>
+      </div>
+    </section>
+    <section class="faq wrap" id="faq" aria-labelledby="questions">
+      <h2 id="questions">Common<br>questions<em>.</em></h2>
+      <div>
+        <details><summary>How do I install Yomzan?</summary>
+          <p>On an ARM64 phone running Android 8.0 or later, tap Download APK when a release is available. Open the downloaded file and follow Android’s installation prompts. Grant Usage Access during setup to start tracking.</p>
+        </details>
+        <details><summary>Does my history leave my phone?</summary>
+          <p>Usage records stay on your device unless you export or share them. The updater contacts GitHub for releases. There are no accounts, ads or analytics services. <a href="https://github.com/zer0k7/Yomzan/blob/main/PRIVACY.md">Read the privacy policy</a>.</p>
+        </details>
+        <details><summary>What happens when I delete an app?</summary>
+          <p>Saved totals still include Removed Apps. Android may group some older records together. Clearing Yomzan’s storage or uninstalling Yomzan itself deletes its private history, so export a copy first.</p>
+        </details>
+        <details><summary>How is data usage counted?</summary>
+          <p>Yomzan adds uploads and downloads reported by Android. Hotspot traffic is included once when Android identifies it. Readings can lag or differ from carrier totals. Daily records and plan renewals follow Indian Standard Time (UTC+05:30).</p>
+        </details>
+        <details><summary>Can I bring my Chronicle history over?</summary>
+          <p>Yomzan installs separately. Export records you want to keep before removing Chronicle. Yomzan can’t import the old database or its exports.</p>
+        </details>
+        <details hidden id="release-notes"><summary>What’s in the latest release?</summary>
+          <ul></ul><p><a href="https://github.com/zer0k7/Yomzan/releases">Full notes and APK checksums <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a></p>
+        </details>
       </div>
     </section>
 
-    <!-- 3. Features Section -->
-    <section class="features" id="features">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-tag">ENGINE ARCHITECTURE</div>
-          <h2 class="section-title">Engineered for Behavioural Clarity</h2>
-          <p class="section-desc">Unlike stock digital wellbeing apps that merely sum daily minutes, Chronicle extracts actionable psychological patterns from raw system telemetry.</p>
-        </div>
-
-        <div class="features-grid">
-          <!-- Feature 1 -->
-          <div class="feature-card">
-            <div class="feature-icon-box">
-              <svg class="feature-icon" viewBox="0 0 24 24">
-                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
-              </svg>
-            </div>
-            <h3 class="feature-title">IST-Anchored Timing</h3>
-            <p class="feature-desc">Pinned strictly to Indian Standard Time (UTC+5:30) for deterministic daily resets and precise 24-hour hourly slot calculations.</p>
-          </div>
-
-          <!-- Feature 2 -->
-          <div class="feature-card">
-            <div class="feature-icon-box">
-              <svg class="feature-icon" viewBox="0 0 24 24">
-                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-              </svg>
-            </div>
-            <h3 class="feature-title">Retained History</h3>
-            <p class="feature-desc">Preserves full historical consumption records for deleted apps under a dedicated category, ensuring cumulative metrics never disappear.</p>
-          </div>
-
-          <!-- Feature 3 -->
-          <div class="feature-card">
-            <div class="feature-icon-box">
-              <svg class="feature-icon" viewBox="0 0 24 24">
-                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
-              </svg>
-            </div>
-            <h3 class="feature-title">100% Privacy-First</h3>
-            <p class="feature-desc">Local Room database storage with zero cloud dependencies, zero analytics trackers, and zero network telemetry leaving your phone.</p>
-          </div>
-
-          <!-- Feature 4 -->
-          <div class="feature-card">
-            <div class="feature-icon-box">
-              <svg class="feature-icon" viewBox="0 0 24 24">
-                <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-              </svg>
-            </div>
-            <h3 class="feature-title">Vector PDF & Images</h3>
-            <p class="feature-desc">Export paginated vector PDF reports or render high-resolution infographic cards directly on-device for archival and sharing.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Download Section -->
-    <section class="download-section" id="download">
-      <div class="container">
-        <div class="download-card">
-          <img src="assets/logo.svg" alt="Chronicle Logo" class="download-app-icon" width="64" height="64">
-          <h2 class="download-app-name">Download Chronicle</h2>
-          <p class="section-desc">Direct APK install with built-in automatic updates.</p>
-
-          <div class="download-meta-grid">
-            <div class="meta-item">
-              <div class="meta-label">Version</div>
-              <div class="meta-value" id="download-version">v1.7.0</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-label">Release Date</div>
-              <div class="meta-value" id="release-date">5 October 2026</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-label">Package Size</div>
-              <div class="meta-value" id="file-size">~2.0 MB</div>
-            </div>
-            <div class="meta-item">
-              <div class="meta-label">Target Architecture</div>
-              <div class="meta-value">arm64-v8a (Android 8+)</div>
-            </div>
-          </div>
-
-          <button id="download-btn" class="btn btn-primary download-cta-btn" onclick="triggerDownload()">
-            <svg class="btn-icon" viewBox="0 0 24 24">
-              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-            </svg>
-            Download APK
-          </button>
-
-          <p class="download-note">Free and open source. SHA-256 verified and signed with production keystore.</p>
-
-          <!-- Accordion: Release Notes -->
-          <div class="accordion">
-            <button class="accordion-trigger" onclick="toggleAccordion('release-notes-content')" aria-expanded="false" aria-controls="release-notes-content">
-              <span>View Latest Release Notes</span>
-              <svg class="accordion-chevron" viewBox="0 0 24 24">
-                <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
-              </svg>
-            </button>
-            <div id="release-notes-content" class="accordion-content">
-              <div id="release-notes-body">
-                <p>Fetching latest release notes from GitHub...</p>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section class="end" aria-label="Get Yomzan">
+      <div class="wrap">
+        <h2>Get Yomzan<em>.</em></h2>
+        <div><a class="cta" data-apk href="#availability" data-label="Download APK"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-download"/></svg><span>Download APK</span></a><p data-status></p></div>
       </div>
     </section>
   </main>
-
-  <!-- 5. Footer -->
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <p>Chronicle — open source screen time analytics</p>
-        <div class="footer-links">
-          <a href="https://github.com/zer0k7/Chronicle" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
-          <a href="https://github.com/zer0k7/Chronicle/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="footer-link">License</a>
-          <a href="#features" class="footer-link">Features</a>
-          <a href="#download" class="footer-link">Download</a>
-        </div>
-      </div>
-    </div>
+  <footer class="wrap">
+    <a href="#home" class="brand"><img src="assets/logo.svg" width="42" height="42" alt="">Yomzan</a>
+    <nav aria-label="Project">
+      <a href="https://github.com/zer0k7/Yomzan/blob/main/docs/GUIDE.md">Guide</a>
+      <a href="https://github.com/zer0k7/Yomzan/blob/main/PRIVACY.md">Privacy</a>
+      <a href="https://github.com/zer0k7/Yomzan/blob/main/SUPPORT.md">Support</a>
+      <a href="https://github.com/zer0k7/Yomzan">GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+    </nav>
   </footer>
-
-  <!-- Toast Notification element -->
-  <div id="toast" class="toast" role="status" aria-live="polite">
-    <div class="toast-icon-wrap">
-      <svg class="toast-icon toast-icon-spinner" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
-      <svg class="toast-icon toast-icon-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-    </div>
-    <span class="toast-text">Downloading...</span>
-  </div>
-
 </body>
 </html>

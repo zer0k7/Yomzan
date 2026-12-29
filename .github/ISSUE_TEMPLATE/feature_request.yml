@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement to Yomzan.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. Use examples that do not reveal personal app usage.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe where the current experience falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Give a short example of what you would see or be able to do.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Other considerations
+      description: Mention alternatives, accessibility needs or privacy concerns if relevant.

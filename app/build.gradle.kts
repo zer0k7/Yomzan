@@ -16,11 +16,11 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "io.chronicle.usagestats"
+    namespace = "io.yomzan.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.chronicle.usagestats"
+        applicationId = "io.yomzan.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 19
@@ -150,6 +150,13 @@ dependencies {
     // Coroutines
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
+
+    // Compose interaction tests
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation(libs.androidx.test.ext)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     // Unit Testing
     testImplementation(libs.junit)

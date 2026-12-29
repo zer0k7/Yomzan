@@ -5,7 +5,8 @@
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
-    android:initialLayout="@layout/widget_chronicle_command_center"
+    android:previewImage="@drawable/widget_preview_command_center"
+    android:initialLayout="@layout/widget_yomzan_command_center"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_command_center_desc" />

@@ -1,4 +1,4 @@
-# Chronicle R8 / ProGuard Configuration
+# Yomzan R8 / ProGuard Configuration
 
 # Preserve Line Numbers for Crash Reporting & Diagnostics
 -keepattributes SourceFile,LineNumberTable,EnclosingMethod,InnerClasses,*Annotation*,Signature
@@ -34,14 +34,14 @@
 -keep @androidx.room.Entity class * { *; }
 -keep @androidx.room.Dao interface * { *; }
 -keep @androidx.room.Database class * { *; }
--keep class io.chronicle.usagestats.data.local.** { *; }
--keep class io.chronicle.usagestats.data.local.entity.** { *; }
--keep class io.chronicle.usagestats.data.local.dao.** { *; }
+-keep class io.yomzan.app.data.local.** { *; }
+-keep class io.yomzan.app.data.local.entity.** { *; }
+-keep class io.yomzan.app.data.local.dao.** { *; }
 -dontwarn androidx.room.paging.**
 
 # Domain Models & Enums (Critical for DataStore & Serialization)
--keep enum io.chronicle.usagestats.domain.model.** { *; }
--keep class io.chronicle.usagestats.domain.model.** { *; }
+-keep enum io.yomzan.app.domain.model.** { *; }
+-keep class io.yomzan.app.domain.model.** { *; }
 -keepclassmembers enum * {
     public static **[] values();
     public static ** valueOf(java.lang.String);
@@ -58,16 +58,16 @@
 -keep class * extends androidx.work.Worker { *; }
 -keep class * extends androidx.work.ListenableWorker { *; }
 -keep class * extends androidx.work.CoroutineWorker { *; }
--keep class io.chronicle.usagestats.worker.** { *; }
+-keep class io.yomzan.app.worker.** { *; }
 
 # App Widgets & EntryPoint Accessors
--keep class io.chronicle.usagestats.ui.widget.** { *; }
--keep interface io.chronicle.usagestats.ui.widget.**$* { *; }
+-keep class io.yomzan.app.ui.widget.** { *; }
+-keep interface io.yomzan.app.ui.widget.**$* { *; }
 
-# Foreground Services & App Updater
--keep class io.chronicle.usagestats.service.** { *; }
--keep class io.chronicle.usagestats.core.updater.** { *; }
--keep class io.chronicle.usagestats.core.util.** { *; }
+# Quick Settings Tiles & App Updater
+-keep class io.yomzan.app.service.** { *; }
+-keep class io.yomzan.app.core.updater.** { *; }
+-keep class io.yomzan.app.core.util.** { *; }
 
 # Kotlin Coroutines & Reflection
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}

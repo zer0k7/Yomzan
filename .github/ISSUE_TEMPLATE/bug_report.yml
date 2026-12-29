@@ -1,0 +1,50 @@
+name: Bug report
+description: Report a crash, incorrect total, display issue or unexpected behaviour.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use invented numbers and app names. Keep raw logs, personal screenshots and exports private.
+        For vulnerabilities, follow the [security policy](https://github.com/zer0k7/Yomzan/security/policy).
+  - type: input
+    id: environment
+    attributes:
+      label: Yomzan version and Android version
+      description: Include the phone model if the issue seems specific to a device. Omit serial numbers.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Setup or permissions
+        - Timeline
+        - Analytics
+        - Data or billing
+        - Export
+        - Settings
+        - Widgets
+        - Updates
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the selected period, network and filters for a usage report.
+      placeholder: |
+        1. Open Data and select Cycle.
+        2. Set a 28-day plan starting on 1 April.
+        3. Open the plan again.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: For incorrect totals, include units and the comparison time zone. Use a small example with sample data.
+    validations:
+      required: true

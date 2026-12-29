@@ -6,25 +6,16 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only requested after the user enables the mobile data warning. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission
-        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
 
     <application
-        android:name=".ChronicleApplication"
+        android:name=".YomzanApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -32,14 +23,14 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Chronicle.Splash">
+        android:theme="@style/Theme.Yomzan.Splash">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Chronicle.Splash"
+            android:theme="@style/Theme.Yomzan.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -47,40 +38,11 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.limits.AppLimitBlockerActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.Chronicle"
-            android:windowSoftInputMode="adjustResize" />
-
-        <receiver
-            android:name=".worker.DailyNotificationReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="io.chronicle.usagestats.ACTION_DAILY_NOTIFICATION" />
-                <action android:name="io.chronicle.usagestats.ACTION_MIDDAY_NOTIFICATION" />
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".worker.BootReceiver"
-            android:exported="true"
-            android:enabled="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.intent.action.TIME_SET" />
-            </intent-filter>
-        </receiver>
-
         <!-- Home Screen Widgets -->
         <receiver
-            android:name=".ui.widget.ChronicleGoalWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanGoalWidgetProvider"
+            android:label="@string/widget_title_goal"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -90,8 +52,9 @@
         </receiver>
 
         <receiver
-            android:name=".ui.widget.ChronicleTimelineWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanTimelineWidgetProvider"
+            android:label="@string/widget_title_timeline"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -101,8 +64,9 @@
         </receiver>
 
         <receiver
-            android:name=".ui.widget.ChronicleCommandCenterWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanCommandCenterWidgetProvider"
+            android:label="@string/widget_title_command_center"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -112,8 +76,9 @@
         </receiver>
 
         <receiver
-            android:name=".ui.widget.ChronicleDataWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanDataWidgetProvider"
+            android:label="@string/widget_title_data"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -123,8 +88,9 @@
         </receiver>
 
         <receiver
-            android:name=".ui.widget.ChronicleZenWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanZenWidgetProvider"
+            android:label="@string/widget_title_zen"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -134,8 +100,9 @@
         </receiver>
 
         <receiver
-            android:name=".ui.widget.ChronicleHabitsWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanHabitsWidgetProvider"
+            android:label="@string/widget_title_habits"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -145,8 +112,9 @@
         </receiver>
 
         <receiver
-            android:name=".ui.widget.ChroniclePillWidgetProvider"
-            android:exported="true">
+            android:name=".ui.widget.YomzanPillWidgetProvider"
+            android:label="@string/widget_title_pill"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -157,7 +125,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="io.chronicle.usagestats.fileprovider"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
@@ -176,28 +144,6 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
-
-        <service
-            android:name=".service.LiveNetworkSpeedService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
-        <service
-            android:name=".service.AppLimitMonitorService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
-        <service
-            android:name=".service.NotificationRadarService"
-            android:label="@string/notification_radar_service_label"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
 
         <!-- Quick Settings Tiles -->
         <service

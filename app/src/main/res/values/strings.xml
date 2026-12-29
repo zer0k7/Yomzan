@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Chronicle</string>
+    <string name="app_name">Yomzan</string>
     <string name="app_tagline">Visual screen time and application analytics</string>
 
     <!-- Navigation -->
@@ -10,42 +10,32 @@
     <string name="nav_settings">Settings</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to Chronicle</string>
-    <string name="onboarding_welcome_desc">Chronicle visualizes your digital habits through an elegant, wallpaper-inspired timeline. All data remains strictly private on your device.</string>
+    <string name="onboarding_progress">Step %1$d of %2$d</string>
+    <string name="onboarding_step_number">%1$d</string>
+    <string name="onboarding_back">Previous step</string>
+    <string name="onboarding_saving">Saving…</string>
+    <string name="onboarding_save_error">Setup could not be saved. Try again.</string>
+    <string name="onboarding_welcome_title">Welcome to Yomzan</string>
+    <string name="onboarding_welcome_desc">Track screen time, mobile data and Wi‑Fi use in one private history.</string>
     <string name="onboarding_get_started">Get Started</string>
 
     <string name="onboarding_usage_title">Usage Access</string>
-    <string name="onboarding_usage_desc">Chronicle requires system usage access to accurately calculate per-app active screen time, session intervals, and daily timelines.</string>
-    <string name="onboarding_usage_privacy_badge">100% Offline &amp; Private</string>
-    <string name="onboarding_usage_privacy_desc">Zero telemetry, zero cloud tracking. Your usage statistics are calculated strictly on your device and never leave your phone.</string>
-    <string name="onboarding_usage_how_to_title">How to enable in 2 steps:</string>
-    <string name="onboarding_usage_step_1">Tap Grant Usage Access below</string>
-    <string name="onboarding_usage_step_2">Select Chronicle and turn the toggle switch ON</string>
-    <string name="onboarding_usage_restricted_title">If the toggle switch is greyed out:</string>
+    <string name="onboarding_usage_desc">Yomzan needs Usage Access to show screen time and data use for each app. You can turn it off in Android settings.</string>
+    <string name="onboarding_usage_privacy_badge">Stored on this device</string>
+    <string name="onboarding_usage_privacy_desc">Your usage history stays on this device unless you export or share it.</string>
+    <string name="onboarding_usage_how_to_title">Enable Usage Access</string>
+    <string name="onboarding_usage_step_1">Tap Open Usage Access below.</string>
+    <string name="onboarding_usage_step_2">Select Yomzan and allow access.</string>
+    <string name="onboarding_usage_restricted_title">If the switch is unavailable</string>
     <string name="onboarding_usage_restricted_desc">Android security may mark sideloaded apps as restricted. Tap the 3 dots in the top-right corner of App Details and select Allow restricted settings, then turn the toggle ON.</string>
-    <string name="onboarding_usage_open_app_info">Open App Details (for 3-dot menu)</string>
-    <string name="onboarding_usage_grant_button">Grant Usage Access (1-Tap)</string>
-    <string name="onboarding_usage_waiting">Waiting for permission…</string>
+    <string name="onboarding_usage_open_app_info">Open App Details</string>
+    <string name="onboarding_usage_grant_button">Open Usage Access</string>
     <string name="onboarding_usage_granted_success">Usage access is active and verified.</string>
 
-    <string name="settings_permission_usage_guide_title">Usage Access Setup</string>
-    <string name="settings_permission_radar_guide_title">Attention Radar Setup</string>
-    <string name="settings_permission_open_settings">Open System Settings</string>
-
-    <string name="onboarding_notification_title">Daily Notifications</string>
-    <string name="onboarding_notification_desc">Receive a concise daily summary of your screen time and active apps delivered at your preferred time.</string>
-    <string name="onboarding_notification_grant_button">Enable Notifications</string>
-
-    <string name="onboarding_storage_title">Report Export Access</string>
-    <string name="onboarding_storage_desc">Grant permission to save exported high-resolution infographic cards and paginated PDF reports directly to your device storage.</string>
-    <string name="onboarding_storage_grant_button">Grant Storage Access</string>
-
     <string name="onboarding_time_title">Daily Summary Time</string>
-    <string name="onboarding_time_desc">Select the exact time in Indian Standard Time (IST) to receive your daily screen time overview.</string>
-    <string name="onboarding_time_confirm">Set Summary Time</string>
 
     <string name="onboarding_theme_title">Choose Appearance</string>
-    <string name="onboarding_theme_desc">Select your preferred interface style and accent color. You can customize this anytime in settings.</string>
+    <string name="onboarding_theme_desc">Pick a theme and accent color. You can change both later in Settings.</string>
     <string name="onboarding_complete_button">Finish Setup</string>
 
     <string name="button_continue">Continue</string>
@@ -59,19 +49,14 @@
     <string name="button_close">Close</string>
 
     <!-- Timeline Screen -->
-    <string name="timeline_title">Usage Timeline</string>
     <string name="timeline_period_day">Day</string>
     <string name="timeline_period_week">Week</string>
     <string name="timeline_period_month">Month</string>
     <string name="timeline_period_year">Year</string>
     <string name="timeline_total_screen_time">Total Screen Time</string>
     <string name="timeline_apps_active">Active Applications</string>
-    <string name="timeline_most_used">Most Used</string>
     <string name="timeline_no_data">No usage activity recorded for this period.</string>
-    <string name="timeline_tap_cell_hint">Tap any cell to inspect breakdown</string>
     <string name="timeline_date_picker">Select Date</string>
-    <string name="timeline_date_range_picker">Select Date Range</string>
-    <string name="timeline_weekly_overview">Weekly Overview</string>
 
     <!-- Report Screen -->
     <string name="report_title">Usage Report</string>
@@ -100,48 +85,25 @@
 
     <!-- Export Dialog -->
     <string name="export_dialog_title">Export Report</string>
-    <string name="export_type_image">Infographic Image</string>
-    <string name="export_type_pdf">Paginated PDF</string>
-    <string name="export_action_save">Save to Storage</string>
-    <string name="export_action_share">Share with Apps</string>
+    <string name="export_action_share">Share a copy</string>
     <string name="export_success_saved">Report successfully saved to device.</string>
-    <string name="export_success_pdf">PDF report generated successfully.</string>
-    <string name="export_failed">Unable to export report. Please check storage permissions.</string>
-    <string name="export_generating">Generating report…</string>
+    <string name="export_failed">Could not export this report. Check available space and try again.</string>
 
     <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_appearance">Appearance</string>
-    <string name="settings_theme_label">Theme</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_theme_amoled">AMOLED Black</string>
-    <string name="settings_theme_dynamic">Material You (Dynamic)</string>
-    <string name="settings_accent_label">Accent Color</string>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_theme_dynamic">Dynamic</string>
+    <string name="settings_accent_label">Accent color</string>
 
-    <string name="settings_section_notifications">Notifications</string>
-    <string name="settings_notification_daily_summary">Daily Summary Notification</string>
-    <string name="settings_notification_daily_summary_desc">Scheduled overview of screen time and active apps.</string>
-    <string name="settings_notification_time">Scheduled Time (IST)</string>
-    <string name="settings_notification_badge">Launcher Badge</string>
-    <string name="settings_notification_badge_desc">Display daily screen time hours indicator on the launcher icon.</string>
-
-    <string name="settings_section_permissions">Permissions &amp; Access</string>
     <string name="settings_permission_usage">Usage Access</string>
-    <string name="settings_permission_notifications">Notifications</string>
-    <string name="settings_permission_storage">Storage Access</string>
-    <string name="settings_permission_status_granted">Granted</string>
+    <string name="settings_permission_status_granted">Usage access on</string>
     <string name="settings_permission_status_missing">Action Required</string>
 
-    <string name="settings_section_about">About</string>
     <string name="settings_app_version">Version %1$s</string>
-    <string name="settings_privacy_note">Chronicle is strictly local-first. No internet connection is used to transmit your analytics.</string>
-
-    <!-- Notification Channel & Messages -->
-    <string name="notification_channel_daily">Daily Summary</string>
-    <string name="notification_channel_daily_desc">Channel for scheduled daily screen time overviews.</string>
-    <string name="notification_daily_title">Daily Screen Time: %1$s</string>
-    <string name="notification_daily_body">Top apps: %1$s across %2$d active applications.</string>
+    <string name="settings_privacy_note">Only update checks and downloads connect to GitHub. Usage records stay on your device.</string>
 
     <!-- Accent Color Names -->
     <string name="accent_emerald">Emerald Green</string>
@@ -152,20 +114,32 @@
     <string name="accent_slate">Slate Grey</string>
 
     <!-- In-App Updates -->
-    <string name="update_check_button">Check for Updates</string>
+    <string name="update_check_button">Check for updates</string>
     <string name="update_checking">Checking for updates…</string>
-    <string name="update_available_title">Update Available</string>
-    <string name="update_available_desc">Chronicle v%1$s is available. You are currently on v%2$s.</string>
-    <string name="update_whats_new">What’s New:</string>
-    <string name="update_button_download">Download Update</string>
-    <string name="update_button_install">Install Update</string>
+    <string name="update_available_title">Yomzan v%1$s</string>
+    <string name="update_available_desc">Installed v%1$s · %2$s download</string>
+    <string name="update_whats_new">What’s new</string>
+    <string name="update_fixes">Improvements and fixes</string>
+    <string name="update_full_notes">Full notes on GitHub</string>
+    <string name="update_browser_failed">Could not open GitHub. Check that a browser is installed.</string>
+    <string name="update_button_download">Download</string>
+    <string name="update_button_install">Install</string>
     <string name="update_button_later">Later</string>
-    <string name="update_downloading">Downloading update… %1$d%%</string>
-    <string name="update_ready_title">Update Ready to Install</string>
-    <string name="update_ready_desc">Chronicle v%1$s has been downloaded and is ready to install.</string>
-    <string name="update_up_to_date">Chronicle is up to date</string>
+    <string name="update_hide">Hide</string>
+    <string name="update_downloading">Downloading · %1$d%%</string>
+    <string name="update_progress">%1$s of %2$s</string>
+    <string name="update_ready_title">Ready to install</string>
+    <string name="update_ready_desc">Yomzan v%1$s · SHA-256 verified</string>
+    <string name="update_install_access">Allow Yomzan to install updates in Android settings, then return here to install.</string>
+    <string name="update_allow_install">Allow installs</string>
+    <string name="update_up_to_date">Yomzan is up to date</string>
     <string name="update_up_to_date_desc">You are running the latest version (%1$s).</string>
-    <string name="update_failed_title">Update Check Failed</string>
+    <string name="update_failed_title">Update unavailable</string>
+    <string name="update_asset_failed">The release is missing a matching APK or a valid checksum. Try again later.</string>
+    <string name="update_integrity_failed">The download did not match the published size or checksum. Download a fresh copy.</string>
+    <string name="update_download_failed">The download was interrupted. Check your connection and available storage.</string>
+    <string name="update_install_failed">Android could not open the installer. Check installation access for Yomzan.</string>
+    <string name="update_retry">Try again</string>
     <string name="update_failed_desc">Unable to connect to GitHub releases. Please check your internet connection.</string>
 
     <!-- Advanced Analytics Suite -->
@@ -177,7 +151,7 @@
     <string name="habits_title">Habits &amp; Routine</string>
     <string name="habits_unlocks">Pickups</string>
     <string name="habits_avg_session">Avg Session</string>
-    <string name="habits_first_unlock">First Pickup</string>
+    <string name="habits_first_unlock">First unlock</string>
     <string name="habits_last_lock">Last Lock</string>
     <string name="habits_bedtime_usage">Bedtime Usage</string>
     <string name="habits_bedtime_desc">Usage in the hour before sleep</string>
@@ -202,18 +176,6 @@
     <string name="category_name_utilities">Utilities</string>
     <string name="category_name_system">System</string>
     <string name="category_name_other">Other</string>
-
-    <!-- Motivational & Reality-Check Notifications -->
-    <string name="notification_gaming_title">Gaming Reality Check: %1$s in Games</string>
-    <string name="notification_gaming_body">You spent %1$s in %2$s today. Virtual ranks build no real-world success. Close the game and put in the real work.</string>
-    <string name="notification_social_title">Doomscroll Alert: %1$s on Social Media</string>
-    <string name="notification_social_body">Over %1$s consumed on social media today. Stop trading your focus for endless feeds. Get serious about your goals.</string>
-    <string name="notification_productivity_title">Daily Focus Alert: %1$d%% Productivity</string>
-    <string name="notification_productivity_body">Your productivity score was only %1$d%% across %2$s of screen time. Your future depends on what you do, not what you scroll.</string>
-    <string name="notification_discipline_title">High Discipline Day: %1$d%% Productive</string>
-    <string name="notification_discipline_body">Solid focus today! %1$s dedicated to productive work. Keep this standard consistent tomorrow.</string>
-    <string name="notification_sleep_title">Sleep Recovery Notice</string>
-    <string name="notification_sleep_body">Late night screen time detected. Put your device away to protect deep sleep and tomorrow\'s clarity.</string>
 
     <!-- Pro Analytics: Binge & Peak Hours -->
     <string name="habits_longest_session">Longest Session</string>
@@ -246,8 +208,8 @@
     <string name="morning_doomscroll_format">%1$s in bed after waking • Top: %2$s</string>
     <!-- Advanced Psychological Suite -->
     <string name="life_clock_title">Life Clock Projection</string>
-    <string name="life_clock_desc">Projected time lost on screens by age 75</string>
-    <string name="life_clock_value">%1$.1f full years of life</string>
+    <string name="life_clock_desc">If this daily pace continued for 50 years</string>
+    <string name="life_clock_value">%1$.1f years of screen time</string>
     <string name="dopamine_debt_title">Dopamine Debt &amp; Fasting</string>
     <string name="dopamine_debt_desc">Excess screen time over 2.5h daily baseline</string>
     <string name="dopamine_debt_format">%1$s debt • Prescribed Fast: %2$d mins</string>
@@ -256,23 +218,11 @@
     <string name="phantom_unlocks_desc">Unlocked and locked in under 10s with no apps opened</string>
     <string name="phantom_unlocks_format">%1$d phantom unlocks • %2$d quick checks</string>
 
-    <!-- Export Options & Range Selector -->
-    <string name="export_options_title">Export Analytics Dossier</string>
-    <string name="export_range_today">Today (Single Day)</string>
-    <string name="export_range_7d">Last 7 Days (Weekly Dossier)</string>
-    <string name="export_range_30d">Last 30 Days (Monthly Dossier)</string>
-    <string name="export_range_custom">Custom Date Range</string>
-    <string name="export_format_pdf">PDF Document</string>
-    <string name="export_format_image">Infographic Image</string>
-    <string name="export_start_date">Start Date</string>
-    <string name="export_end_date">End Date</string>
-    <string name="export_generate_button">Generate &amp; Share</string>
-
     <!-- Analytics Section Headers -->
     <string name="section_usage_breakdown">Usage Breakdown</string>
     <string name="section_habits_routine">Habits and Routine</string>
     <string name="section_screen_life_impact">Screen Life Impact</string>
-    <string name="section_psychological_metrics">Psychological Metrics</string>
+    <string name="section_psychological_metrics">Usage patterns</string>
     <string name="section_app_comparison">App Comparison</string>
     <string name="section_all_apps">All Apps</string>
 
@@ -284,65 +234,14 @@
     <string name="goal_exceeded">Goal exceeded</string>
 
     <!-- Settings: Screen Time Budgets -->
-    <string name="settings_section_budgets">Screen Time Budgets</string>
-    <string name="settings_daily_goal">Daily Screen Time Goal</string>
-    <string name="settings_daily_goal_desc">Set a target daily screen time to stay mindful of your usage.</string>
-    <string name="settings_daily_goal_value">%1$dh %2$dm</string>
-    <string name="settings_weekend_override">Weekend Override</string>
-    <string name="settings_weekend_override_desc">Allow a different screen time limit on Saturday and Sunday.</string>
-    <string name="settings_weekend_goal">Weekend Goal</string>
-
-    <!-- Settings: Focus Mode -->
-    <string name="settings_section_focus">Focus Mode</string>
-    <string name="settings_focus_mode_toggle">Focus Mode</string>
-    <string name="settings_focus_mode_desc">Receive reminders when using distracting apps during focus hours.</string>
-    <string name="settings_focus_schedule">Focus Schedule</string>
-    <string name="settings_focus_schedule_desc">Set your focused work hours for weekdays.</string>
-    <string name="settings_focus_schedule_value">%1$s to %2$s</string>
-
-    <!-- Settings: Enhanced Notifications -->
-    <string name="settings_reality_check">Reality Check Alerts</string>
-    <string name="settings_reality_check_desc">Context-aware alerts for excessive gaming, social media, and low productivity.</string>
-    <string name="settings_milestone_notifications">Milestone Notifications</string>
-    <string name="settings_milestone_notifications_desc">Celebrate when you hit positive usage milestones.</string>
-    <string name="settings_weekend_mute">Weekend Quiet Mode</string>
-    <string name="settings_weekend_mute_desc">Silence all Chronicle notifications on Saturday and Sunday.</string>
+    <string name="settings_daily_goal">Screen time</string>
 
     <!-- Settings: Data Management -->
-    <string name="settings_section_data">Data Management</string>
-    <string name="settings_export_csv">Export Usage Data</string>
-    <string name="settings_export_csv_desc">Export your complete usage history as a CSV file.</string>
-    <string name="settings_clear_data">Clear Usage Cache</string>
-    <string name="settings_clear_data_desc">Remove all locally cached usage data. This cannot be undone.</string>
-    <string name="settings_clear_data_confirm_title">Clear All Data</string>
-    <string name="settings_clear_data_confirm_body">This will permanently delete all cached usage statistics from Chronicle. Raw system usage data remains available from the Android system.\n\nThis action cannot be undone.</string>
-    <string name="settings_clear_data_confirm_button">Clear Data</string>
-    <string name="settings_data_cleared">Usage cache cleared successfully.</string>
-    <string name="settings_retention_period">Data Retention Period</string>
-    <string name="settings_retention_period_desc">How long to keep historical usage data locally.</string>
-    <string name="settings_retention_forever">Forever</string>
-    <string name="settings_retention_30d">30 Days</string>
-    <string name="settings_retention_90d">90 Days</string>
-    <string name="settings_retention_1y">1 Year</string>
-    <string name="settings_csv_exported">Usage data exported successfully.</string>
-    <string name="settings_csv_failed">Failed to export data. Please check storage permissions.</string>
-
-    <!-- Settings: General -->
-    <string name="settings_section_general">General</string>
-    <string name="settings_first_day_of_week">First Day of Week</string>
-    <string name="settings_first_day_monday">Monday</string>
-    <string name="settings_first_day_sunday">Sunday</string>
-    <string name="settings_daily_reset_time">Daily Reset Time</string>
-    <string name="settings_daily_reset_time_desc">The hour when your daily usage counter resets. Default is midnight (00:00 IST).</string>
-    <string name="settings_show_removed_apps">Show Removed Apps</string>
-    <string name="settings_show_removed_apps_desc">Include uninstalled apps and their historical data in all views.</string>
-
-    <!-- Settings: Accessibility -->
-    <string name="settings_section_accessibility">Accessibility</string>
-    <string name="settings_compact_view">Compact View</string>
-    <string name="settings_compact_view_desc">Reduce card spacing and font sizes for higher information density.</string>
-    <string name="settings_high_contrast">High Contrast</string>
-    <string name="settings_high_contrast_desc">Enhance text contrast for improved readability in light themes.</string>
+    <string name="settings_export_csv">Export history as CSV</string>
+    <string name="settings_clear_data">Erase local history</string>
+    <string name="settings_clear_data_confirm_title">Erase local history?</string>
+    <string name="settings_clear_data_confirm_body">This erases saved usage and per-app overrides on this device. Your plan, goals and theme stay in place. Android may restore recent activity at the next sync. Export a copy first if you want to keep your history.</string>
+    <string name="settings_clear_data_confirm_button">Erase history</string>
 
     <!-- App Detail Dossier -->
     <string name="app_detail_title">Application Dossier</string>
@@ -351,48 +250,45 @@
     <string name="app_detail_weekly_trajectory">7-Day Trajectory</string>
     <string name="app_detail_ghost_opens_title">Micro-Check Loop Detector</string>
     <string name="app_detail_ghost_opens_desc">%1$d unconscious opens under 30 seconds</string>
-    <string name="app_detail_daily_limit_title">Daily Usage Budget</string>
-    <string name="app_detail_daily_limit_desc">Set maximum active time per day</string>
-    <string name="app_detail_no_limit">No limit set</string>
     <string name="app_detail_category_title">Reassign Category</string>
     <string name="app_detail_distraction_title">Flag as Distraction</string>
-    <string name="app_detail_distraction_desc">Prioritize for reality-check alerts and focus enforcement</string>
+    <string name="app_detail_distraction_desc">Highlight this app in your usage insights.</string>
     <string name="app_detail_save_changes">Apply Changes</string>
 
     <!-- Discipline Streaks -->
-    <string name="streaks_title">Mindful Discipline Streaks</string>
-    <string name="streaks_goal_compliance">Goal Compliance</string>
-    <string name="streaks_morning_shield">Morning Shield</string>
-    <string name="streaks_sleep_sanctuary">Sleep Sanctuary</string>
+    <string name="streaks_title">Days within goal</string>
+    <string name="streaks_goal_compliance">Streak</string>
+    <string name="streaks_week">Last 7 days</string>
+    <string name="streaks_month">Last 30 days</string>
     <string name="streaks_best_record">Best: %1$d days</string>
     <string name="streaks_days_count">%1$d days</string>
     <string name="streaks_day_count_single">1 day</string>
 
     <!-- Widgets -->
-    <string name="widget_goal_desc">Compact daily screen time gauge and goal status indicator.</string>
-    <string name="widget_timeline_desc">Overview of daily screen time, active app count, and most used application.</string>
-    <string name="widget_command_center_desc">Complete daily command center with screen time, daily goal gauge, and top 3 apps.</string>
-    <string name="widget_data_desc">Live network telemetry showing daily mobile data, Wi-Fi usage, and quota progress.</string>
-    <string name="widget_zen_desc">Mindful digital detox ring with conscious screen time progress and focus indicators.</string>
-    <string name="widget_habits_desc">Daily pickups, ghost reflex micro-checks, and bedtime doomscroll diagnostics.</string>
-    <string name="widget_pill_desc">Compact at-a-glance pill for screen time and network bandwidth.</string>
+    <string name="widget_goal_desc">Screen time and daily goal progress.</string>
+    <string name="widget_timeline_desc">Hourly screen time, active apps and your most used app.</string>
+    <string name="widget_command_center_desc">Screen time and the three apps used most today.</string>
+    <string name="widget_data_desc">Mobile and Wi-Fi totals against your daily mobile budget.</string>
+    <string name="widget_zen_desc">Time left in your daily screen time goal.</string>
+    <string name="widget_habits_desc">Unlocks by hour and app sessions lasting 30 seconds or less.</string>
+    <string name="widget_pill_desc">Today’s screen time and total network usage.</string>
 
     <!-- Data & Network Telemetry Suite -->
     <string name="data_title">Network Data</string>
     <string name="data_period_day">Day</string>
     <string name="data_period_week">Week</string>
     <string name="data_period_month">Month</string>
-    <string name="data_period_cycle">Billing Cycle</string>
+    <string name="data_period_cycle">Cycle</string>
     <string name="data_filter_all">All Data</string>
     <string name="data_filter_mobile">Mobile SIM</string>
     <string name="data_filter_wifi">Wi-Fi</string>
     <string name="data_filter_hotspot">Hotspot</string>
-    <string name="data_total_bandwidth">Total Bandwidth</string>
+    <string name="data_total_bandwidth">Data used</string>
     <string name="data_mobile_used">Mobile Data</string>
     <string name="data_wifi_used">Wi-Fi Data</string>
     <string name="data_hotspot_title">Mobile Hotspot &amp; Tethering</string>
     <string name="data_hotspot_desc">Data transmitted to connected laptops and devices</string>
-    <string name="data_budget_progress">%1$s of %2$s Daily Mobile Quota (%3$d%%)</string>
+    <string name="data_budget_progress">%1$s of %2$s mobile budget (%3$d%%)</string>
     <string name="data_search_hint">Search apps by name…</string>
     <string name="data_download_rx">Download: %1$s</string>
     <string name="data_upload_tx">Upload: %1$s</string>
@@ -404,77 +300,7 @@
     <string name="data_top_consumer">Top Data Consumer</string>
 
     <!-- Settings: Data & Network Budgets -->
-    <string name="settings_section_data_budgets">Data &amp; Network Budgets</string>
-    <string name="settings_daily_data_budget">Daily Mobile Data Budget</string>
-    <string name="settings_daily_data_budget_desc">Set target daily mobile carrier limit (e.g. 2.0 GB)</string>
-    <string name="settings_monthly_data_budget">Monthly Data Quota</string>
-    <string name="settings_monthly_data_budget_desc">Set overall billing cycle allowance (e.g. 50 GB)</string>
-    <string name="settings_billing_cycle_day">Billing Cycle Reset Day</string>
-    <string name="settings_billing_cycle_day_desc">Day %1$d of every month</string>
-    <string name="settings_data_alerts">High Data Usage Alerts</string>
-    <string name="settings_data_alerts_desc">Notify when approaching 90% of daily data quota</string>
-
-    <!-- App Limits & Iron Discipline Blocker -->
-    <string name="app_limits_title">App Limits</string>
-    <string name="app_limits_subtitle">Hardcore screen time enforcement</string>
-    <string name="app_limits_master_toggle">Enable App Limits</string>
-    <string name="app_limits_master_toggle_desc">Enforce daily time limits with Iron Discipline blocker</string>
-    <string name="app_limits_permission_banner_title">Draw Over Other Apps Permission Required</string>
-    <string name="app_limits_permission_banner_desc">Chronicle requires overlay permission to display the blocker screen when daily limits are reached.</string>
-    <string name="app_limits_permission_button">Grant Overlay Permission</string>
-    <string name="app_limits_section_with_limits">Apps with Limits</string>
-    <string name="app_limits_section_without_limits">Other Applications</string>
-    <string name="app_limits_no_apps_found">No applications found</string>
-    <string name="app_limits_search_placeholder">Search applications…</string>
-    <string name="app_limits_set_limit_title">Set Daily Limit</string>
-    <string name="app_limits_dialog_time_limit">Daily Time Limit</string>
-    <string name="app_limits_dialog_bypass_mode">Bypass Enforcement Mode</string>
-    <string name="app_limits_bypass_none">Iron Discipline (No Bypass)</string>
-    <string name="app_limits_bypass_none_desc">Completely locked until 12:00 AM IST reset.</string>
-    <string name="app_limits_bypass_typing">Cognitive Typing Challenge</string>
-    <string name="app_limits_bypass_typing_desc">Type a 200-character paragraph perfectly without mistakes for 5 minutes access.</string>
-    <string name="app_limits_bypass_math">Strict Math Challenge</string>
-    <string name="app_limits_bypass_math_desc">Solve 5 multi-digit multiplication problems in sequence for 5 minutes access.</string>
-    <string name="app_limits_remove_limit">Remove Limit</string>
-    <string name="app_limits_save_limit">Save Limit</string>
-    <string name="app_limits_time_format_hours_mins">%1$dh %2$dm</string>
-    <string name="app_limits_time_format_mins">%1$d mins</string>
-    <string name="app_limits_active_summary">%1$d active app limits</string>
-    <string name="app_limits_settings_entry">App Limits &amp; Blocker</string>
-    <string name="app_limits_settings_entry_desc">Hardcore app restrictions and cognitive unlock challenges</string>
-
-    <string name="blocker_title">Daily Limit Reached</string>
-    <string name="blocker_subtitle">%1$s has reached its daily time allocation</string>
-    <string name="blocker_used_time">Time used today: %1$s</string>
-    <string name="blocker_limit_time">Daily limit: %1$s</string>
-    <string name="blocker_reset_notice">Limits automatically reset at 12:00 AM IST.</string>
-    <string name="blocker_button_home">Exit to Home Screen</string>
-    <string name="blocker_button_request_time">Emergency 5 Minutes</string>
-    <string name="blocker_locked_message">Iron discipline is active. No exceptions until tomorrow.</string>
-
-    <string name="challenge_typing_title">Focus Typing Challenge</string>
-    <string name="challenge_typing_instruction">Type the text below exactly as shown. Any mistake or typo will reset your progress.</string>
-    <string name="challenge_typing_target_text">Focus is the art of knowing what to ignore. In a world full of digital noise, intentional discipline is the only true superpower that separates conscious living from mindless consumption.</string>
-    <string name="challenge_typing_placeholder">Type here…</string>
-    <string name="challenge_typing_error_reset">Mistake detected. Progress reset.</string>
-    <string name="challenge_typing_success">Challenge completed. 5 minutes granted.</string>
-    <string name="challenge_button_give_up">Give Up &amp; Exit</string>
-
-    <string name="challenge_math_title">Focus Math Challenge</string>
-    <string name="challenge_math_instruction">Solve all 5 complex multiplication problems consecutively. One incorrect answer resets your streak to question 1.</string>
-    <string name="challenge_math_progress">Question %1$d of %2$d</string>
-    <string name="challenge_math_problem">%1$d × %2$d = ?</string>
-    <string name="challenge_math_input_placeholder">Enter answer</string>
-    <string name="challenge_math_submit">Submit Answer</string>
-    <string name="challenge_math_wrong">Incorrect answer. Streak reset to problem 1.</string>
-    <string name="challenge_math_success">All problems solved. 5 minutes granted.</string>
-
-    <string name="limit_monitor_notification_title">Chronicle Focus Guard</string>
-    <string name="limit_monitor_notification_text">App limits are actively enforced</string>
-    <string name="app_limit_exceeded_title">%1$s Limit Exceeded</string>
-    <string name="app_limit_exceeded_desc">Your daily limit of %1$d minutes has been reached.</string>
-    <string name="notification_channel_blocker">App Limit Enforcement</string>
-    <string name="notification_channel_blocker_desc">Full-screen alerts and blocker triggers for exceeded app limits.</string>
+    <string name="settings_daily_data_budget">Mobile data</string>
 
     <!-- Home Screen Widgets Labels -->
     <string name="widget_label_device_unlocks">Device Unlocks</string>
@@ -483,51 +309,6 @@
     <string name="widget_label_digital_zen">Digital Zen</string>
     <string name="widget_label_screen_time">Screen Time</string>
     <string name="widget_label_bandwidth">Bandwidth</string>
-
-    <!-- Attention & Notification Radar -->
-    <string name="notification_radar_title">Attention &amp; Notification Radar</string>
-    <string name="notification_radar_subtitle">Telemetry on attention fragmentation, incoming ping spikes, and reflex loops</string>
-    <string name="notification_radar_total_pings">%1$d Pings Today</string>
-    <string name="notification_radar_disruptive_pings">%1$d Disruptive Alerts</string>
-    <string name="notification_radar_score_label">Fragmentation Index</string>
-    <string name="notification_radar_risk_low">Minimal Disruption</string>
-    <string name="notification_radar_risk_moderate">Moderate Fragmentation</string>
-    <string name="notification_radar_risk_elevated">Elevated Restlessness</string>
-    <string name="notification_radar_risk_high">Severe Influx Chaos</string>
-    <string name="notification_radar_hourly_chart_title">24-Hour Ping Density Canvas</string>
-    <string name="notification_radar_hourly_chart_hint">Tap any hour to inspect notification volume</string>
-    <string name="notification_radar_top_disruptors_title">Top Attention Disruptors</string>
-    <string name="notification_radar_bait_switch_title">Bait &amp; Switch Reflex Loops</string>
-    <string name="notification_radar_bait_switch_desc">%1$s ping triggered %2$d reflex unlocks into %3$s</string>
-    <string name="notification_radar_no_events">No incoming notifications recorded for this period.</string>
-    <string name="notification_radar_permission_title">Notification Influx Radar Inactive</string>
-    <string name="notification_radar_permission_desc">Grant Notification Access to analyze ping frequency, detect bait-and-switch loops, and identify attention drainers. All processing is 100% on-device.</string>
-    <string name="notification_radar_grant_button">Enable Notification Radar</string>
-    <string name="notification_radar_service_label">Chronicle Notification Radar</string>
-
-    <!-- Multi-Touchpoint Smart Notifications -->
-    <string name="notification_channel_reality">Midday Check &amp; Reality</string>
-    <string name="notification_channel_reality_desc">Channel for midday pacing and mindfulness check-in notifications.</string>
-    <string name="notification_channel_distraction">Distraction &amp; Radar Alerts</string>
-    <string name="notification_channel_distraction_desc">Channel for notification influx surges and distraction alerts.</string>
-    <string name="notification_midday_title">Midday Check: %1$s Logged</string>
-    <string name="notification_midday_body">Top app: %1$s. You are %2$d%% through your daily budget.</string>
-    <string name="notification_surge_title">Distraction Spike Detected</string>
-    <string name="notification_surge_body">%1$d notifications received in the last hour, primarily from %2$s.</string>
-    <string name="notification_budget_80_title">Approaching Daily Screen Budget (80%%)</string>
-    <string name="notification_budget_80_body">You have used %1$s of your %2$s screen time allowance.</string>
-    <string name="notification_budget_100_title">Daily Screen Time Limit Reached</string>
-    <string name="notification_budget_100_body">You have reached your %1$s screen time limit today.</string>
-
-    <!-- Settings: Smart Notifications -->
-    <string name="settings_notification_midday">Midday Reality Check (14:00 IST)</string>
-    <string name="settings_notification_midday_desc">Midday pacing update comparing current usage against your daily budget.</string>
-    <string name="settings_notification_surge">Distraction Surge Alerts</string>
-    <string name="settings_notification_surge_desc">Instant heads-up when notifications spike (&gt;30 pings/hr).</string>
-    <string name="settings_notification_budget_warnings">Budget Milestone Warnings</string>
-    <string name="settings_notification_budget_warnings_desc" formatted="false">Alerts when crossing 80% and 100% of your daily screen time allowance.</string>
-    <string name="settings_notification_radar">Notification Influx Radar</string>
-    <string name="settings_notification_radar_desc">Track attention disruption, ping density, and bait-and-switch reflex triggers.</string>
 
     <!-- Quick Settings Tiles -->
     <string name="tile_screen_time_label">Screen Time</string>
@@ -540,5 +321,228 @@
     <string name="tile_data_burn_label">Data Burn</string>
     <string name="tile_data_burn_safe">%1$s · Safe</string>
     <string name="tile_data_burn_high">%1$s · High Burn</string>
+    <string name="export_pdf">PDF</string>
+    <string name="export_png">PNG</string>
+    <string name="export_csv">CSV</string>
+    <string name="export_dates">%1$s IST</string>
+    <string name="export_hour">%1$02d:00–%1$02d:59 IST</string>
+    <string name="export_launches">%1$d launches</string>
+    <string name="export_apps">Apps (%1$d)</string>
+    <string name="export_page">%1$d of %2$d</string>
+    <string name="export_screen_count">Screen time · Apps (%1$d)</string>
+    <string name="export_network_count">Data usage · Apps (%1$d)</string>
+    <string name="export_history_desc">Daily screen time, Wi-Fi and mobile data for each app</string>
+    <string name="export_empty">No saved usage for these dates.</string>
+    <string name="export_removed">Removed Apps · %1$s</string>
+    <string name="export_split">Wi-Fi %1$s · Mobile %2$s</string>
+    <string name="export_choose">Choose where to save the file on the next screen.</string>
+    <string name="export_gallery">Save to Pictures/Yomzan</string>
+    <string name="export_downloads">Save to Downloads/Yomzan</string>
+    <string name="export_saved_image">Image saved to Pictures/Yomzan</string>
+    <string name="export_saved_file">Report saved to Downloads/Yomzan</string>
+    <string name="settings_local_history">Daily records stay on this device until you erase them, clear app data or uninstall Yomzan. Each day starts at midnight IST.</string>
+    <string name="settings_tracking">Data &amp; privacy</string>
+    <string name="settings_goals">Daily goals</string>
+    <string name="settings_amount">%1$d %2$s</string>
+    <string name="settings_minutes">Minutes</string>
+    <string name="settings_mb">MB</string>
+    <string name="settings_gb">GB</string>
+    <string name="settings_range">Enter a number from %1$d to %2$d.</string>
+    <string name="history_cleared">Local history erased.</string>
+    <string name="history_clear_failed">Could not erase local history.</string>
+    <string name="billing_title">Mobile billing cycle</string>
+    <string name="billing_start">Plan start date</string>
+    <string name="billing_today">Today</string>
+    <string name="billing_repeat">Renews every</string>
+    <string name="billing_monthly">1 month</string>
+    <string name="billing_four_weeks">28 days</string>
+    <string name="billing_short_month">In shorter months, the plan renews on the last day. The original day returns when available.</string>
+    <string name="billing_quota">Mobile data per cycle</string>
+    <string name="billing_summary">%1$s · %2$d GB\n%3$s</string>
+    <string name="billing_current">Current cycle</string>
+    <string name="billing_renews">Renews %1$s at midnight IST</string>
+    <string name="billing_edit">Edit plan</string>
+    <string name="billing_save_error">Could not save this plan. Try again.</string>
+    <string name="billing_usage">Cycle mobile data · All apps</string>
+    <string name="billing_daily_usage">Daily mobile data · All apps</string>
+    <string name="billing_over">%1$s over budget</string>
+    <string name="billing_spent">Budget used up</string>
+    <string name="billing_left">%1$s left</string>
+    <string name="billing_unused">%1$s unused</string>
+    <string name="billing_share">About %1$s a day for %2$d days, including today</string>
+    <string name="billing_estimate">At this pace, you may run out on %1$s IST.</string>
+    <string name="data_previous">Previous period</string>
+    <string name="data_next">Next period</string>
+    <string name="data_refresh">Refresh usage</string>
+    <string name="billing_format">Enter a whole number from %1$d to %2$d.</string>
+    <string name="billing_source">Based on recorded mobile usage. Your carrier may report a different total.</string>
+    <string name="cycle_alert_title">Low data warning</string>
+    <string name="cycle_alert_description">One silent alert per cycle at %1$d%% of %2$d GB.</string>
+    <string name="cycle_alert_needs_usage">Enable Usage Access to check your data.</string>
+    <string name="cycle_alert_paused">Paused. Android is blocking notifications.</string>
+    <string name="cycle_alert_blocked">Off. Allow notifications in Android settings, then turn this on.</string>
+    <string name="cycle_alert_system_settings">Open notification settings</string>
+    <string name="cycle_alert_error">Could not save your choice. Try again.</string>
+    <string name="cycle_alert_exhausted">Mobile data allowance reached</string>
+    <string name="cycle_alert_remaining">%1$s of mobile data left</string>
+    <string name="cycle_alert_body">%1$s of %2$d GB used. Renews %3$s.</string>
+    <string name="settings_access_off">Usage access off</string>
+    <string name="settings_access_open">Manage access</string>
+    <string name="settings_access_enabled">Usage Access is on. Yomzan uses it to record screen time and network use for each app. You can turn it off in Android settings.</string>
+    <string name="settings_plan">Mobile plan</string>
+    <string name="settings_plan_monthly">%1$d GB monthly</string>
+    <string name="settings_plan_days">%1$d GB every 28 days</string>
+    <string name="settings_storage">Storage and privacy</string>
+    <string name="settings_expanded">Expanded</string>
+    <string name="settings_collapsed">Collapsed</string>
+    <string name="settings_dynamic_note">Material You uses your wallpaper colors.</string>
+    <string name="settings_dynamic_accessible">Material You</string>
+    <string name="settings_black_accessible">AMOLED Black</string>
+    <string name="settings_save_failed">Could not save that change. Please try again.</string>
+    <string name="settings_erasing">Erasing local history…</string>
+    <string name="settings_goal_summary">Daily goal · %1$s</string>
+    <string name="settings_cycle_day">Day %1$d of %2$d · Renews %3$s at midnight IST</string>
+    <string name="settings_screen_editor">Daily screen time goal</string>
+    <string name="settings_data_editor">Daily mobile data budget</string>
+    <string name="app_controls">App goals and timers</string>
+    <string name="app_goal_search">Find an app</string>
+    <string name="app_goal_empty">No matching apps</string>
+    <string name="app_daily_goal">Daily app goal</string>
+    <string name="app_goal_help">See time left in Timeline and Reports. This goal resets at midnight IST and does not block the app.</string>
+    <string name="app_goal_off">No daily goal</string>
+    <string name="app_goal_clear">Clear</string>
+    <string name="app_goal_remaining">%1$s left in goal</string>
+    <string name="app_goal_over">%1$s over goal</string>
+    <string name="app_timer_open">Open Android app timer</string>
+    <string name="app_timer_help">To pause this app after a time limit, set a separate timer in Android’s Digital Wellbeing controls.</string>
+    <string name="app_timer_unavailable">This phone does not expose a timer shortcut. Check Digital Wellbeing in Android settings for available app timers.</string>
+    <string name="app_wifi_preferred">Prefer Wi-Fi</string>
+    <string name="app_mobile_used">Mobile data used</string>
+    <string name="app_wifi_help">Highlight mobile data use by this app in Data. This does not change network access or send notifications.</string>
+    <string name="week_lowest">Lowest daily use</string>
+    <string name="widget_title_goal">Screen time</string>
+    <string name="widget_title_timeline">Hourly activity</string>
+    <string name="widget_title_command_center">Top apps</string>
+    <string name="widget_title_data">Mobile data</string>
+    <string name="widget_title_habits">Unlocks</string>
+    <string name="widget_title_zen">Time left</string>
+    <string name="widget_title_pill">Daily totals</string>
+    <string name="widget_goal_amount">%1$d%% of %2$s</string>
+    <string name="widget_over">Over goal</string>
+    <string name="widget_no_data">No activity yet</string>
+    <string name="widget_open_access">Enable Usage Access</string>
+    <string name="widget_sync_error">Tap to refresh</string>
+    <string name="widget_active_count">%1$d active apps</string>
+    <string name="widget_top_app">%1$s · %2$s</string>
+    <string name="widget_wifi_amount">Wi-Fi · %1$s</string>
+    <string name="widget_short_opens">%1$d short sessions</string>
+    <string name="widget_today_data">Data used</string>
+    <string name="widget_used">Screen time</string>
+    <string name="habits_summary_title">Screen time and quick checks</string>
+    <string name="habits_waking_percent">%1$.1f%% of a 16-hour day</string>
+    <string name="timeline_back">Previous period</string>
+    <string name="timeline_forward">Next period</string>
+    <string name="timeline_today">Today, %1$s</string>
+    <string name="timeline_access">Allow Usage Access so Yomzan can update screen time and app activity. Your saved history stays on this device.</string>
+    <string name="timeline_sync_error">Couldn’t refresh usage. Showing saved activity.</string>
+    <string name="timeline_load_error">Couldn’t load saved activity.</string>
+    <string name="timeline_loading">Loading activity</string>
+    <string name="timeline_time">Screen time</string>
+    <string name="timeline_summary_goal">Daily goal · %1$s</string>
+    <string name="timeline_percentage">%1$d%%</string>
+    <string name="timeline_average">%1$s per recorded day</string>
+    <string name="timeline_peak">Peak · %1$s</string>
+    <string name="timeline_peak_time">%1$s · %2$s</string>
+    <string name="timeline_all_day">All day</string>
+    <string name="timeline_detail_launches">Launches</string>
+    <string name="timeline_detail_average">Avg session</string>
+    <string name="timeline_detail_hour">%1$s · %2$s</string>
+    <string name="timeline_hour_tick">%1$02d</string>
+    <string name="timeline_day_tick">%1$d</string>
+    <string name="timeline_open_bucket">View %1$s, %2$s</string>
+    <string name="timeline_apps">App activity</string>
+    <string name="timeline_flagged">Distraction</string>
+    <string name="timeline_recorded_days">Days recorded</string>
+    <string name="timeline_days">%1$d</string>
+    <string name="analytics_week">7 days</string>
+    <string name="analytics_month">30 days</string>
+    <string name="analytics_custom">Custom</string>
+    <string name="analytics_search">Search apps</string>
+    <string name="analytics_clear">Clear filters</string>
+    <string name="analytics_empty">No apps match these filters.</string>
+    <string name="analytics_coverage">%1$d of %2$d days recorded</string>
+    <string name="analytics_education">Education</string>
+    <string name="analytics_news">News</string>
+    <string name="analytics_share">%1$d%%</string>
+    <string name="analytics_count">%1$,d</string>
+    <string name="analytics_more">Show all %1$d categories</string>
+    <string name="analytics_less">Show fewer</string>
+    <string name="analytics_change">What changed</string>
+    <string name="analytics_baseline">vs %1$s</string>
+    <string name="analytics_matched">%1$d of %2$d days compared. Today and days without records in either period are excluded.</string>
+    <string name="analytics_up">+%1$s</string>
+    <string name="analytics_down">−%1$s</string>
+    <string name="analytics_same">No change</string>
+    <string name="analytics_from_to">%1$s to %2$s</string>
+    <string name="analytics_per_launch">Time per launch</string>
+    <string name="analytics_unavailable">—</string>
+    <string name="analytics_frequent">Most opened · %1$s</string>
+    <string name="analytics_frequency">%1$s · %2$s per launch</string>
+    <string name="analytics_largest">Largest %1$d changes</string>
+    <string name="analytics_no_baseline">No matching days recorded for %1$s yet.</string>
+    <string name="analytics_apps">By app</string>
+    <string name="analytics_compare">Compare apps</string>
+    <string name="analytics_hide">Hide comparison</string>
+    <string name="analytics_daily">Daily routine</string>
+    <string name="analytics_first_unlock">First unlock</string>
+    <string name="analytics_longest">Longest session</string>
+    <string name="analytics_session">%1$s · %2$s</string>
+    <string name="analytics_goal_days">Days within goal in the last week</string>
+    <string name="analytics_launch_count">%1$,d launches</string>
+    <string name="analytics_launch_single">1 launch</string>
+    <string name="analytics_filter">%1$s · Clear</string>
+    <string name="analytics_expand">Show changes by app</string>
+    <string name="analytics_collapse">Hide changes by app</string>
+    <string name="network_title">Data usage</string>
+    <string name="network_access">Allow Usage Access to update mobile and Wi-Fi totals. Saved history stays on this device.</string>
+    <string name="network_partial">Some network readings are unavailable. Totals may be incomplete.</string>
+    <string name="network_failure">Couldn’t read network usage.</string>
+    <string name="network_empty">No recorded data for this selection.</string>
+    <string name="network_no_apps">Android did not return an app breakdown.</string>
+    <string name="network_mobile">Mobile</string>
+    <string name="network_all">All</string>
+    <string name="network_received">Downloaded</string>
+    <string name="network_sent">Uploaded</string>
+    <string name="network_peak">Peak · %1$s</string>
+    <string name="network_slot">%1$s · %2$s</string>
+    <string name="network_mixed">%1$s mobile · %2$s Wi-Fi</string>
+    <string name="network_unassigned">%1$s of device usage was not assigned to apps.</string>
+    <string name="network_budget_day">Daily mobile budget</string>
+    <string name="network_budget_cycle">Mobile plan</string>
+    <string name="network_budget_detail">%1$s of %2$s · All apps</string>
+    <string name="network_daily_share">%1$s per day through %2$s</string>
+    <string name="network_budget_pct">%1$d%% used</string>
+    <string name="network_try_download">Will a download fit?</string>
+    <string name="network_close_download">Close estimate</string>
+    <string name="network_file">File size</string>
+    <string name="network_gb">GB</string>
+    <string name="network_size_invalid">Enter a positive size with up to three decimal places.</string>
+    <string name="network_too_big">You’d need %1$s more mobile data.</string>
+    <string name="network_after">%1$s left after download · %2$s per day including today</string>
+    <string name="network_after_zero">This uses the rest of your mobile plan.</string>
+    <string name="network_preview">Estimate only. Your carrier may count data differently.</string>
+    <string name="network_watch">Wi-Fi preferred</string>
+    <string name="network_watch_used">%1$s used on mobile</string>
+    <string name="network_watch_explain">Mobile data used by apps you marked as Wi-Fi preferred.</string>
+    <string name="network_extra">Usage details</string>
+    <string name="network_overnight">Overnight · 00–07 IST</string>
+    <string name="network_traffic">Traffic by category</string>
+    <string name="network_apps">By app</string>
+    <string name="network_sort">Sort apps</string>
+    <string name="network_sort_total">Most data</string>
+    <string name="network_sort_name">Name</string>
+    <string name="network_system_settings">Open app settings</string>
+    <string name="network_settings_failed">App settings are unavailable on this device.</string>
+    <string name="network_preference_error">Couldn’t save the Wi-Fi preference. Try again.</string>
+    <string name="network_per_app">%1$d%% of selected usage</string>
 </resources>
-
