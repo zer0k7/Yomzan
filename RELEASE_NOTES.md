@@ -1,26 +1,26 @@
 ## What's New
 
-- **Track without limits.** Turn screen time goals, app goals and mobile budgets on or off independently. Keep your billing dates even without an allowance.
-- **Export all three tabs.** Save Timeline, Analytics and Data together in one PDF or CSV for the dates you choose.
-- **Daily dashboard.** See hourly activity, screen time and mobile and Wi-Fi totals together. Preview all eight widgets in Settings.
+- **Weekly Review.** Compare screen time, mobile data and Wi-Fi across matching weekdays. Open a day or export the whole week.
+- **Silent Data Drain and Data Spikes.** See which apps used mobile data without recorded activity and spot unusual jumps in usage.
+- **App Lock and encrypted backups.** Protect Yomzan with your device lock. Save and restore your history, goals and settings with a password.
 
 ## Improvements & Fixes
 
-- **App details.** Switch between hourly and seven-day activity when available. See mobile and Wi-Fi traffic alongside uploads and downloads.
-- **More reliable edits.** Changing a goal or category keeps your other app preferences, including Prefer Wi-Fi.
-- **Clearer reports.** Combined exports label traffic Android could not assign to an app. Current view keeps your filters.
+- **Timeline.** Follow your path between apps with App Journey and see how often you return to an app after leaving it.
+- **Tracking health.** Check when sync last succeeded and spot gaps in your saved history. Preview widgets in your chosen theme.
+- **Updates.** Read highlights, follow download progress and opt in to one quiet notification per new release.
 
 ## Verification & Integrity
 
-**Android 8.0+** · **ARM64** (`arm64-v8a`) · **Version 2.1.0** (build 21)
+**Android 8.0+** · **ARM64** (`arm64-v8a`) · **Version 2.2.0** (build 22)
 
 <!-- signed-apk -->
 
-GitHub Actions checks the APK signature, package name and version before publishing. Compare your download with the SHA-256 above.
+GitHub Actions verifies the signature, package name and version before publishing. Compare your download with the SHA-256 above.
 
 ## Installation
 
-1. In Yomzan, open **Settings → Check for updates**, or download [**yomzan-v2.1.0.apk**](https://github.com/zer0k7/Yomzan/releases/download/v2.1.0/yomzan-v2.1.0.apk) and open it on your phone.
-2. Install over Yomzan 2.0.0 to keep your history. On a new installation, grant **Usage Access** to start tracking.
+1. Open **Settings → Check for updates** in Yomzan, or download [**yomzan-v2.2.0.apk**](https://github.com/zer0k7/Yomzan/releases/download/v2.2.0/yomzan-v2.2.0.apk) and open it on your phone.
+2. Install over your existing Yomzan app to keep your history. On a new installation, grant **Usage Access** during setup.
 
-[User guide](https://github.com/zer0k7/Yomzan/blob/v2.1.0/docs/GUIDE.md) · [Privacy](https://github.com/zer0k7/Yomzan/blob/v2.1.0/PRIVACY.md) · [Get help](https://github.com/zer0k7/Yomzan/blob/v2.1.0/SUPPORT.md)
+[User guide](https://github.com/zer0k7/Yomzan/blob/v2.2.0/docs/GUIDE.md) · [Privacy](https://github.com/zer0k7/Yomzan/blob/v2.2.0/PRIVACY.md) · [Get help](https://github.com/zer0k7/Yomzan/blob/v2.2.0/SUPPORT.md)
