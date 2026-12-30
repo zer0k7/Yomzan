@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.yomzan.app.core.updater.AppUpdateManager
 import io.yomzan.app.data.local.YomzanDatabase
+import io.yomzan.app.data.backup.eraseHistory
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
 import io.yomzan.app.domain.model.AccentColorPreset
 import io.yomzan.app.domain.model.ThemeMode
@@ -115,7 +116,7 @@ class SettingsViewModel @Inject constructor(
         if (!_erasing.compareAndSet(false, true)) return
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                database.clearAllTables()
+                database.eraseHistory()
                 cycleAlert.dismiss()
                 _dataActionMessage.value = R.string.history_cleared
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -128,7 +129,7 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun checkForUpdates() {
-        appUpdateManager.checkForUpdates(silent = false)
-    }
+    internal val updateState = appUpdateManager.updateState
+
+    fun checkForUpdates() = appUpdateManager.openUpdates()
 }

@@ -18,6 +18,7 @@ import io.yomzan.app.core.util.DataSizeUtils
 import io.yomzan.app.core.util.DateTimeUtils
 import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
+import io.yomzan.app.data.local.preferences.AppLockStore
 import io.yomzan.app.domain.model.BillingPlan
 import io.yomzan.app.domain.model.CycleAlertPolicy
 import io.yomzan.app.domain.repository.NetworkUsageRepository
@@ -39,6 +40,10 @@ class CycleAlert @Inject constructor(
     companion object {
         private const val CHANNEL = "mobile_cycle_warning"
         private const val ALERT_ID = 2101
+
+        fun hideAmounts(context: Context) {
+            context.getSystemService(NotificationManager::class.java)?.cancel(ALERT_ID)
+        }
 
         fun allowed(context: Context): Boolean {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -129,7 +134,7 @@ class CycleAlert @Inject constructor(
             }
             val tap = PendingIntent.getActivity(context, ALERT_ID, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val notification = NotificationCompat.Builder(context, CHANNEL)
+            val builder = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_yomzan)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -140,13 +145,19 @@ class CycleAlert @Inject constructor(
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
                 .setTimeoutAfter(window.end - sendTime)
-                .build()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return
             if (preferences.claimCycleAlert(window, sendTime)) {
                 try {
-                    service.notify(ALERT_ID, notification)
+                    AppLockStore.publish(context) { hidden ->
+                        if (hidden) {
+                            val message = context.getString(R.string.lock_warning)
+                            builder.setContentTitle(context.getString(R.string.cycle_alert_title))
+                                .setContentText(message).setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                        }
+                        service.notify(ALERT_ID, builder.build())
+                    }
                 } catch (_: SecurityException) {
                     // Android may revoke access between the permission check and delivery.
                 }

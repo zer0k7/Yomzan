@@ -1,5 +1,7 @@
 package io.yomzan.app.data.local
 
+import io.yomzan.app.data.local.dao.SettingsDao
+import io.yomzan.app.data.local.entity.SettingsEntity
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import io.yomzan.app.core.util.Constants
@@ -14,6 +16,7 @@ import io.yomzan.app.data.local.entity.DailySummaryEntity
 
 @Database(
     entities = [
+        SettingsEntity::class,
         AppUsageEntity::class,
         DailySummaryEntity::class,
         AppOverrideEntity::class,
@@ -24,6 +27,7 @@ import io.yomzan.app.data.local.entity.DailySummaryEntity
     exportSchema = false
 )
 abstract class YomzanDatabase : RoomDatabase() {
+    abstract fun settingsDao(): SettingsDao
     abstract fun usageDao(): UsageDao
     abstract fun appOverrideDao(): AppOverrideDao
     abstract fun networkUsageDao(): NetworkUsageDao

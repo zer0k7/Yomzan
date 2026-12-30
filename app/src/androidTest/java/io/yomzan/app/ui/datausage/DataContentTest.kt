@@ -21,6 +21,8 @@ class DataContentTest {
         hourlyDataPoints = List(24) { HourlyDataPoint(it, mobileBytes = if (it == 9) 2 * mb else 0) })
     private var export: ReportSnapshot.Network? = null
     private var opened: String? = null
+    private var spikesOpened = false
+    private var drainOpened = false
 
     private fun ComposeUiTest.show() {
         setContent {
@@ -31,9 +33,26 @@ class DataContentTest {
             val reading = NetworkReading(state.window(plan), state.period, summary, hour, scoped, plan.startMillis)
             MaterialTheme {
                 DataContent(state, UserSettings(billingPlan = plan), reading, reading.snapshot(state, plan),
-                    true, false, false, { state = it }, {}, {}, {}, {}, { export = it }, { opened = it }, {})
+                    true, false, false, { state = it }, {}, {}, {}, {}, { export = it }, { opened = it }, {}, onDrain = { drainOpened = true },
+                    spikes = SpikeState(plan.startMillis), onSpikes = { spikesOpened = true })
             }
         }
+    }
+
+    @Test fun spikesOpenForWholeMobileDaysOnly() = runComposeUiTest {
+        show()
+        onNodeWithText("Data Spikes").performScrollTo().performTouchInput { click() }
+        runOnIdle { assertEquals(true, spikesOpened) }
+        onNodeWithContentDescription("09:00–09:59 IST · 2.0 MB").performScrollTo().performClick()
+        onNodeWithText("Data Spikes").assertDoesNotExist()
+    }
+
+    @Test fun weeklyDrainOpensIndependentlyOfTheCurrentDay() = runComposeUiTest {
+        show()
+        onNodeWithText("Silent Data Drain").performScrollTo().performTouchInput { click() }
+        assertEquals(true, drainOpened)
+        assertEquals(null, opened)
+        assertEquals(null, export)
     }
 
     @Test

@@ -4,7 +4,11 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
 import io.yomzan.app.BuildConfig
-import io.yomzan.app.core.util.DateTimeUtils
+import io.yomzan.app.worker.ReleaseAlerts
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -40,72 +44,150 @@ class AppUpdateManager(
     val isDialogVisible = visible.asStateFlow()
     private var operation: Job? = null
     private var automatic = false
+    private var resumed = false
+
+    private val checks = Mutex()
+    private val alerts = Mutex()
+    private val alertError = MutableStateFlow(false)
+    val releaseAlertError = alertError.asStateFlow()
+    val releaseAlerts = preferences.releaseAlerts.catch { error ->
+        if (error !is IOException) throw error
+        alertError.value = true
+        emit(false)
+    }
+
+    fun setReleaseAlerts(enabled: Boolean) {
+        scope.launch {
+            alerts.withLock {
+                alertError.value = false
+                try {
+                    if (enabled && !ReleaseAlerts.allowed(context)) {
+                        alertError.value = true
+                        return@withLock
+                    }
+                    if (enabled) {
+                        ReleaseAlerts.schedule(context, true)
+                        preferences.setReleaseAlerts(true)
+                    } else {
+                        preferences.setReleaseAlerts(false)
+                        ReleaseAlerts.dismiss(context)
+                        ReleaseAlerts.schedule(context, false)
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    alertError.value = true
+                }
+            }
+        }
+    }
+
+    // Serialize checks with the foreground so one version can only surface once.
+    internal suspend fun checkInBackground() {
+        if (!preferences.releaseAlerts.first() || !ReleaseAlerts.allowed(context) ||
+            !preferences.userSettingsFlow.first().isOnboardingCompleted) return
+        checks.withLock {
+            if (!UpdatePolicy.due(System.currentTimeMillis(), preferences.lastUpdateCheck())) return
+            val result = withContext(Dispatchers.IO) { fetchRelease(inspectCache = false) }
+            if (result is UpdateState.Error) return
+            alerts.withLock {
+                if (!preferences.releaseAlerts.first() || !ReleaseAlerts.allowed(context)) return
+                val version = (result as? UpdateState.UpdateAvailable)?.info?.latestVersion
+                if (version == null) {
+                    ReleaseAlerts.dismiss(context)
+                } else if (UpdatePolicy.shouldAnnounce(version, preferences.lastUpdateShown())) {
+                    if (!ReleaseAlerts.post(context, version)) return
+                }
+                preferences.recordUpdateCheck(System.currentTimeMillis(), version)
+            }
+        }
+    }
 
     fun dismissDialog() {
         visible.value = false
     }
 
+    fun onResume(fromNotification: Boolean) {
+        resumed = true
+        checkForUpdates(silent = !fromNotification)
+    }
+
+    fun onPause() {
+        resumed = false
+    }
+
+    fun openUpdates() {
+        when {
+            operation?.isActive == true -> checkForUpdates()
+            state.value is UpdateState.ReadyToInstall || state.value is UpdateState.UpdateAvailable ->
+                visible.value = true
+            else -> checkForUpdates()
+        }
+    }
+
     fun checkForUpdates(silent: Boolean = false) {
         if (operation?.isActive == true) {
             if (!silent) {
+                if (automatic) state.value = UpdateState.Checking
                 automatic = false
                 visible.value = true
             }
             return
         }
         if (silent && visible.value) return
+        val cached = state.value as? UpdateState.ReadyToInstall
         automatic = silent
-        state.value = UpdateState.Checking
+        if (!silent) state.value = UpdateState.Checking
         visible.value = !silent
         operation = scope.launch {
             try {
-                val day = DateTimeUtils.getStartOfDay()
-                val checkedToday = automatic && preferences.checkedForUpdatesOn(day)
-                if (checkedToday && automatic) {
-                    state.value = UpdateState.Idle
-                    return@launch
-                }
-                val result = withContext(Dispatchers.IO) { fetchRelease() }
-                val info = when (result) {
-                    is UpdateState.UpdateAvailable -> result.info
-                    is UpdateState.ReadyToInstall -> result.info
-                    else -> null
-                }
-                val firstPrompt = if (result is UpdateState.Error) false else {
-                    try {
-                        preferences.recordUpdateCheck(day, info?.latestVersion)
-                    } catch (_: IOException) {
-                        false
+                checks.withLock {
+                    if (automatic) {
+                        val due = UpdatePolicy.due(System.currentTimeMillis(), preferences.lastUpdateCheck())
+                        if (!due && automatic) {
+                            return@withLock
+                        }
+                    }
+                    if (!automatic || cached == null) state.value = UpdateState.Checking
+                    val result = withContext(Dispatchers.IO) { fetchRelease() }
+                    if (result is UpdateState.Error && automatic && cached != null) return@withLock
+                    val version = when (result) {
+                        is UpdateState.UpdateAvailable -> result.info.latestVersion
+                        is UpdateState.ReadyToInstall -> result.info.latestVersion
+                        else -> null
+                    }
+                    // A delayed response must not consume the announcement while Yomzan is locked or closed.
+                    val canPresent = resumed && (automatic || visible.value)
+                    val firstPrompt = if (result is UpdateState.Error || (version != null && !canPresent)) false else {
+                        try {
+                            preferences.recordUpdateCheck(System.currentTimeMillis(), version)
+                        } catch (_: IOException) {
+                            false
+                        }
+                    }
+                    state.value = result
+                    if (automatic && firstPrompt) visible.value = true
+                    if (result == UpdateState.UpToDate || (visible.value && version != null)) {
+                        ReleaseAlerts.dismiss(context)
                     }
                 }
-                state.value = result
-                if (automatic && firstPrompt) visible.value = true
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                state.value = UpdateState.Error(Failure.CHECK)
+                state.value = if (automatic && cached != null) cached else UpdateState.Error(Failure.CHECK)
+            } finally {
+                automatic = false
             }
         }
     }
 
-    private fun fetchRelease(): UpdateState {
+    private fun fetchRelease(inspectCache: Boolean = true): UpdateState {
         val json = readUrl(LATEST) { connection ->
             JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
         }
-        val version = AppUpdateInfo.version(json.getString("tag_name"))
-            ?: return UpdateState.Error(Failure.ASSET)
-        if (AppUpdateInfo.compareVersions(version, BuildConfig.VERSION_NAME) <= 0) return UpdateState.UpToDate
-
-        val body = json.optString("body").takeUnless { json.isNull("body") }.orEmpty()
-        val assets = json.getJSONArray("assets")
-        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
-            .singleOrNull { it.optString("name") == AppUpdateInfo.assetName(version) }
-            ?: return UpdateState.Error(Failure.ASSET)
-        val size = apk.optLong("size")
-        val digest = AppUpdateInfo.checksum(apk.optString("digest").takeUnless { apk.isNull("digest") }, body)
-        if (size <= 0 || digest == null) return UpdateState.Error(Failure.ASSET)
-
-        val info = AppUpdateInfo(version, ReleaseNotes.parse(body), size, digest)
+        val result = parseGitHubRelease(json, BuildConfig.VERSION_NAME)
+        if (!inspectCache || result !is UpdateState.UpdateAvailable) return result
+        val info = result.info
         val cached = File(updateDirectory(), info.fileName)
         return if (info.matches(cached)) UpdateState.ReadyToInstall(info, cached)
             else UpdateState.UpdateAvailable(info)
@@ -187,6 +269,8 @@ class AppUpdateManager(
             if (url.protocol != "https") throw IOException()
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
+                useCaches = false
+                if (address == LATEST) setRequestProperty("Accept", "application/vnd.github+json")
                 connectTimeout = TIMEOUT_MILLIS
                 readTimeout = TIMEOUT_MILLIS
                 setRequestProperty("User-Agent", "Yomzan-Android-App")

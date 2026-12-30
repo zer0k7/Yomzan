@@ -54,6 +54,9 @@ internal fun DataContent(
     onExport: (ReportSnapshot.Network) -> Unit,
     onApp: (String) -> Unit,
     appIcon: @Composable (DataUsageInfo) -> Unit,
+    onDrain: () -> Unit,
+    spikes: SpikeState,
+    onSpikes: () -> Unit,
     refreshing: Boolean = false
 ) {
     val plan = settings.billingPlan
@@ -84,8 +87,10 @@ internal fun DataContent(
                 if (cycle && budget != null) BudgetCard(budget, true, onEdit)
                 TrafficCard(selection, summary, reading.full, onSelect)
                 if (!cycle && budget != null && filter.selectedHour == null) BudgetCard(budget, false, onEdit)
-                NetworkInsights(summary, onApp)
             }
+            if (granted && spikes.day != null && spikes.day == selection.spikeDay) SpikeEntry(spikes, onSpikes)
+            if (granted) DrainEntry(onDrain)
+            if (summary != null) NetworkInsights(summary, onApp)
             if (selection.period == DataPeriod.BILLING_CYCLE &&
                 (reading == null || !plan.hasAllowance || reading.full.incomplete || !granted || failed)) {
                 TextButton(onClick = onEdit) { Text(stringResource(R.string.billing_edit)) }

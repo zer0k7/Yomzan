@@ -4,9 +4,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import io.yomzan.app.core.util.Constants
 
-// Users can skip releases. Upgrade directly from every previously shipped schema.
-internal val historyMigrations: Array<Migration> = (1..5).map { version ->
-    object : Migration(version, Constants.DATABASE_VERSION) {
+// Bring schemas 1–5 to 6 before adding coverage.
+private val legacyMigrations: List<Migration> = (1..5).map { version ->
+    object : Migration(version, 6) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL("""CREATE TABLE IF NOT EXISTS app_custom_overrides (
                 packageName TEXT NOT NULL PRIMARY KEY, customCategory TEXT,
@@ -39,4 +39,23 @@ internal val historyMigrations: Array<Migration> = (1..5).map { version ->
             db.execSQL("DROP TABLE IF EXISTS notification_events")
         }
     }
-}.toTypedArray()
+}
+
+private val eventCoverage = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // A saved total alone does not establish when Android's retained events began.
+        db.execSQL("ALTER TABLE daily_summaries ADD COLUMN hasFullEventWindow INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+private val settings = object : Migration(7, Constants.DATABASE_VERSION) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE user_settings (
+            id INTEGER NOT NULL PRIMARY KEY, theme TEXT NOT NULL, accent TEXT NOT NULL,
+            onboarded INTEGER NOT NULL, screenMinutes INTEGER NOT NULL, dataMb INTEGER NOT NULL,
+            startDay INTEGER NOT NULL, interval TEXT NOT NULL, allowanceGb INTEGER NOT NULL,
+            warning INTEGER NOT NULL, lastAlert INTEGER)""")
+    }
+}
+
+internal val historyMigrations: Array<Migration> = (legacyMigrations + eventCoverage + settings).toTypedArray()

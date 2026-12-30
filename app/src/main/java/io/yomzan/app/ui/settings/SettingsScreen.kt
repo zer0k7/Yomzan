@@ -27,6 +27,8 @@ import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.domain.model.AccentColorPreset
 import io.yomzan.app.domain.model.ThemeMode
 import io.yomzan.app.ui.components.BillingPlanEditor
+import io.yomzan.app.ui.lock.LocalAppLock
+import io.yomzan.app.ui.lock.LockSettings
 import io.yomzan.app.ui.export.ExportPanel
 import io.yomzan.app.ui.export.ExportViewModel
 import kotlinx.coroutines.delay
@@ -37,7 +39,9 @@ fun SettingsScreen(
     exports: ExportViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val lock = LocalAppLock.current
     val settings by viewModel.userSettings.collectAsStateWithLifecycle()
+    val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val feedback by viewModel.dataActionMessage.collectAsStateWithLifecycle()
     val erasing by viewModel.erasing.collectAsStateWithLifecycle()
     val goalSave by viewModel.goalSave.collectAsStateWithLifecycle()
@@ -70,9 +74,10 @@ fun SettingsScreen(
     Box(Modifier.fillMaxSize()) {
         SettingsContent(
             settings = settings, granted = granted, today = today, version = BuildConfig.VERSION_NAME,
-            erasing = erasing,
+            erasing = erasing, lockEnabled = lock.state.enabled == true, updateState = updateState,
             onAction = {
                 when (it) {
+                    SettingsAction.HEALTH, SettingsAction.BACKUP -> if (!erasing) panel = it
                     SettingsAction.EXPORT -> exports.history()
                     SettingsAction.UPDATE -> viewModel.checkForUpdates()
                     else -> panel = it
@@ -93,9 +98,12 @@ fun SettingsScreen(
 
     val close = { panel = null }
     when (panel) {
-        SettingsAction.WIDGETS -> SettingsSheet(onDismiss = close) {
-            WidgetPicker(settings)
+        SettingsAction.LOCK -> SettingsSheet(onDismiss = close, saving = lock.state.busy) {
+            LockSettings(lock)
         }
+        SettingsAction.HEALTH -> TrackingHealthSheet(onDismiss = close)
+        SettingsAction.BACKUP -> BackupSheet(onDismiss = close)
+        SettingsAction.WIDGETS -> WidgetPicker(settings, onDismiss = close)
         SettingsAction.APPS -> AppGoalSheet(viewModel, close)
         SettingsAction.PLAN -> BillingPlanEditor(settings.billingPlan, onDismiss = close, onSaved = close)
         SettingsAction.SCREEN, SettingsAction.DAILY -> {

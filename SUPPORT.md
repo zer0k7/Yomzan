@@ -4,7 +4,9 @@
 
 ## Common questions
 
-**My charts are empty or a widget is behind.** Check the Usage Access status in Settings, return from Android settings and refresh the screen. Android can delay background work. Older hourly events may already have expired even if daily records remain.
+**My backup will not open.** Choose the original `.yomzan` file and check the password, including spaces and case. Copy it to local storage if the provider is offline. Make sure there is enough free space for the file and database changes. Keep the original until you have checked the restored records. There is no password recovery. [Backup and restore guide](docs/GUIDE.md#backup-and-restore).
+
+**My charts are empty or a widget is behind.** Open [Tracking health](docs/GUIDE.md#tracking-health) in Settings. Check Usage Access and the background schedule, then choose **Sync now**. Android can delay background work. Older hourly events may already have expired even if daily records remain.
 
 **The total differs from my carrier or Android settings.** Compare a completed day with the same network and time zone. Yomzan uses IST. Your carrier may use a different cutoff or billing policy. Android can delay updates and include device traffic that doesn’t appear under a named app.
 

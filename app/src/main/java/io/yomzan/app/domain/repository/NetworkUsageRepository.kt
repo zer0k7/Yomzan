@@ -9,6 +9,7 @@ interface NetworkUsageRepository {
     fun getDataUsageRange(startMillis: Long, endMillis: Long, filter: DataFilter): Flow<DailyDataUsageSummary>
     /** Cycle-wide mobile total after the worker has refreshed today. */
     suspend fun getSyncedMobileBytes(startMillis: Long, endMillis: Long): Long
-    suspend fun syncDataUsage(dateMillis: Long)
+    /** True only for a fresh reading, never a fallback to saved history. */
+    suspend fun syncDataUsage(dateMillis: Long): Boolean
     suspend fun syncDateRange(startMillis: Long, endMillis: Long)
 }

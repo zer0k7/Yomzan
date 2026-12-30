@@ -27,17 +27,26 @@ class TimelineTest {
         2, emptyList(), listOf(app, other), slots)
     private var report: ReportSnapshot.ScreenTime? = null
     private var opened: String? = null
+    private var journeyOpened = false
 
     private fun ComposeUiTest.show(granted: Boolean = true, grant: () -> Unit = {}) {
         setContent {
             var state by remember { mutableStateOf(initial) }
             MaterialTheme {
                 TimelineContent(state, day, 120, false, granted, false, false, false,
-                    { state = it }, {}, grant, {}, { report = it }, { opened = it }) {
+                    { state = it }, {}, grant, {}, { report = it }, { opened = it }, { journeyOpened = true }) {
                     Box(Modifier.size(40.dp))
                 }
             }
         }
+    }
+
+    @Test fun journeyEntryFollowsDayAndAccess() = runComposeUiTest {
+        show()
+        onNodeWithText("App Journey").performScrollTo().performTouchInput { click() }
+        assertEquals(true, journeyOpened)
+        onNodeWithText("Week").performClick()
+        onNodeWithText("App Journey").assertDoesNotExist()
     }
 
     @Test
@@ -79,6 +88,7 @@ class TimelineTest {
     fun revokedAccessLeavesSavedHistoryReadable() = runComposeUiTest {
         var requests = 0
         show(granted = false) { requests++ }
+        onNodeWithText("App Journey").assertDoesNotExist()
         onNodeWithContentDescription("Refresh usage").assertIsNotEnabled()
         onNodeWithText("Grant Access").performClick()
         onNodeWithText("Reader").performScrollTo().performClick()
@@ -98,7 +108,7 @@ class TimelineTest {
             var state by remember { mutableStateOf(month) }
             MaterialTheme {
                 TimelineContent(state, if (state == month) data else day, 120, false,
-                    true, false, false, false, { state = it }, {}, {}, {}, { report = it }, {}, {})
+                    true, false, false, false, { state = it }, {}, {}, {}, { report = it }, {}, {}, {})
             }
         }
         onNodeWithText("Peak · 27 Dec").performScrollTo().performTouchInput { click() }

@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import io.yomzan.app.domain.model.AppCategory
 import kotlinx.coroutines.withContext
@@ -32,8 +31,6 @@ class NetworkUsageRepositoryImpl @Inject constructor(
 ) : NetworkUsageRepository {
 
     private companion object { const val HOUR_MILLIS = 3_600_000L }
-
-    private val snapshotLock = Mutex()
 
     override fun getDailyDataUsage(dateMillis: Long, filter: DataFilter): Flow<DailyDataUsageSummary> = flow {
         val day = DateTimeUtils.getStartOfDay(dateMillis)
@@ -86,8 +83,7 @@ class NetworkUsageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun syncDataUsage(dateMillis: Long) = withContext(Dispatchers.IO) {
-        loadDay(DateTimeUtils.getStartOfDay(dateMillis), refresh = true)
-        Unit
+        readDay(DateTimeUtils.getStartOfDay(dateMillis), includeInsights = false, refresh = true).fresh
     }
 
     override suspend fun syncDateRange(startMillis: Long, endMillis: Long) {
@@ -96,13 +92,19 @@ class NetworkUsageRepositoryImpl @Inject constructor(
         }
     }
 
+    private data class DayRead(val summary: DailyDataUsageSummary, val fresh: Boolean)
+
     private suspend fun loadDay(
+        day: Long, includeInsights: Boolean = false, refresh: Boolean = false
+    ) = readDay(day, includeInsights, refresh).summary
+
+    private suspend fun readDay(
         day: Long,
-        includeInsights: Boolean = false,
-        refresh: Boolean = false
-    ): DailyDataUsageSummary = snapshotLock.withLock {
+        includeInsights: Boolean,
+        refresh: Boolean
+    ): DayRead = HistoryWrites.network.withLock {
         val today = DateTimeUtils.getStartOfDay()
-        if (day > today) return@withLock DailyDataUsageSummary(day)
+        if (day > today) return@withLock DayRead(DailyDataUsageSummary(day), false)
         val saved = networkDao.getDailySummary(day).first()
         val end = DateTimeUtils.getEndOfDay(day)
         var incomplete = false
@@ -117,7 +119,7 @@ class NetworkUsageRepositoryImpl @Inject constructor(
                     fresh.totalMobileBytes >= saved.totalMobileBytes &&
                     fresh.appUsageList.sumOf { it.totalBytes } >= oldBytes)) {
                 if (fresh.grandTotalBytes > 0 || fresh.appUsageList.isNotEmpty()) saveSummaryToDb(fresh, day)
-                return@withLock fresh
+                return@withLock DayRead(fresh, !fresh.incomplete)
             }
         }
 
@@ -130,12 +132,13 @@ class NetworkUsageRepositoryImpl @Inject constructor(
                 isRemoved = it.isRemoved, isHotspot = it.isHotspot
             )
         }
-        DailyDataUsageSummary(
+        val cached = DailyDataUsageSummary(
             dateEpochMillis = day, totalWifiRxBytes = snapshot.totalWifiRxBytes,
             totalWifiTxBytes = snapshot.totalWifiTxBytes, totalMobileRxBytes = snapshot.totalMobileRxBytes,
             totalMobileTxBytes = snapshot.totalMobileTxBytes, totalHotspotBytes = snapshot.totalHotspotBytes,
             appUsageList = apps, incomplete = incomplete
         )
+        DayRead(cached, false)
     }
 
     private suspend fun saveSummaryToDb(summary: DailyDataUsageSummary, startOfDay: Long) {

@@ -55,7 +55,8 @@ internal fun ReportContent(
     onGrant: () -> Unit,
     onRetry: () -> Unit,
     appIcon: @Composable (AppUsageInfo) -> Unit,
-    comparison: @Composable (List<AppUsageInfo>) -> Unit
+    comparison: @Composable (List<AppUsageInfo>) -> Unit,
+    onReview: () -> Unit
 ) {
     val visible = analysis?.takeIf {
         it.selection == selection && it.snapshot.filter == filter && it.metric == metric
@@ -76,6 +77,7 @@ internal fun ReportContent(
                 if (failed) R.string.timeline_load_error else R.string.timeline_sync_error,
                 R.string.update_retry, onRetry
             )
+            WeeklyEntry(onReview)
             when {
                 failed -> Unit
                 visible == null -> Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {

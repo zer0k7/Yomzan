@@ -80,10 +80,10 @@
 
 | Screen | What you can do |
 | --- | --- |
-| <img src="assets/icons/timeline.svg" width="18" alt=""> **Timeline** | Tap an hour to see its app breakdown. Pick a month or year to put that day in context. |
-| <img src="assets/icons/analytics.svg" width="18" alt=""> **Analytics** | Switch between **Screen time** and **Launches**. Compare two apps or check **What changed** against the previous period. |
-| <img src="assets/icons/data.svg" width="18" alt=""> **Data** | Select **Mobile**, **Wi-Fi** or **Hotspot**. Open an app to see uploads and downloads. **Prefer Wi-Fi** flags its mobile usage. Enter a file size in **Cycle** to preview the remaining balance and daily allowance. |
-| <img src="assets/icons/settings.svg" width="18" alt=""> **Settings** | Set daily goals and plan renewals, preview widgets, choose a theme or save your full history as PDF or CSV. |
+| <img src="assets/icons/timeline.svg" width="18" alt=""> **Timeline** | Tap an hour to see its app breakdown. Open [App Journey](docs/GUIDE.md#app-journey) to follow sessions, spot repeated switches and see how much time you spend returning to apps within 1, 5 or 15 minutes. |
+| <img src="assets/icons/analytics.svg" width="18" alt=""> **Analytics** | Switch between **Screen time** and **Launches**. Compare two apps or check **What changed**. [Weekly Review](docs/GUIDE.md#weekly-review) compares screen time and data across matched weekdays. |
+| <img src="assets/icons/data.svg" width="18" alt=""> **Data** | Select **Mobile**, **Wi-Fi** or **Hotspot**. Open an app to see uploads and downloads. **[Data Spikes](docs/GUIDE.md#data-spikes)** compares each app with its usual mobile use and lets you export a single day. **Silent Data Drain** finds mobile use on days without recorded app activity. **Prefer Wi-Fi** flags mobile use. Enter a file size in **Cycle** to preview the remaining balance and daily allowance. |
+| <img src="assets/icons/settings.svg" width="18" alt=""> **Settings** | Protect Yomzan with [App Lock](docs/GUIDE.md#app-lock), check [tracking health](docs/GUIDE.md#tracking-health), set goals and plan renewals, preview widgets, choose a theme or [back up and restore](docs/GUIDE.md#backup-and-restore) your history and settings with a password. |
 
 **Keep your history.** Yomzan stores daily records locally with no automatic expiry. Saved totals include **Removed Apps**. Use **Export** on Timeline, Analytics or Data to save the current selection as PDF, PNG or CSV. Choose **All three tabs** for a single PDF or CSV covering all apps on the selected dates.
 

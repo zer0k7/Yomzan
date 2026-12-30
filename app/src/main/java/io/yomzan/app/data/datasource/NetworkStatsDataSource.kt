@@ -12,6 +12,7 @@ import io.yomzan.app.domain.model.CategoryDataShare
 import io.yomzan.app.domain.model.DailyDataUsageSummary
 import io.yomzan.app.domain.model.DataUsageInfo
 import io.yomzan.app.domain.model.HourlyDataPoint
+import io.yomzan.app.domain.model.MobileTransfer
 import io.yomzan.app.domain.model.mergeNetworkApps
 import io.yomzan.app.domain.model.overnightUsage
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,23 @@ class NetworkStatsDataSource @Inject constructor(
         const val NIGHT_HOURS = 7
     }
 
+    // NetworkStatsManager uses legacy transport constants for device-wide mobile history.
+    @Suppress("DEPRECATION")
+    internal fun mobileByUid(start: Long, end: Long): Map<Int, MobileTransfer>? {
+        val manager = networkStatsManager ?: return null
+        val totals = mutableMapOf<Int, MobileTransfer>()
+        val available = readBuckets(manager, ConnectivityManager.TYPE_MOBILE, start, end) { uid, rx, tx ->
+            val transfer = MobileTransfer(rx, tx)
+            if (transfer.bytes > 0L) totals[uid] = totals[uid]?.plus(transfer) ?: transfer
+        }
+        if (!available) return null
+        // Do not present missing UID counters as a measured zero.
+        val device = manager.querySummaryForDevice(ConnectivityManager.TYPE_MOBILE, null, start, end) ?: return null
+        val total = MobileTransfer(device.rxBytes, device.txBytes)
+        if (totals.isEmpty() != (total.bytes == 0L)) return null
+        return totals
+    }
+
     private fun readBuckets(
         manager: NetworkStatsManager, transport: Int, start: Long, end: Long,
         collect: (Int, Long, Long) -> Unit
@@ -44,7 +62,8 @@ class NetworkStatsDataSource @Inject constructor(
         val stats = manager.querySummary(transport, null, start, end) ?: return false
         try {
             val bucket = NetworkStats.Bucket()
-            while (stats.hasNextBucket() && stats.getNextBucket(bucket)) {
+            while (stats.hasNextBucket()) {
+                if (!stats.getNextBucket(bucket)) return false
                 collect(bucket.uid, bucket.rxBytes, bucket.txBytes)
             }
         } finally {

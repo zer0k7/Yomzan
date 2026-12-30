@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.yomzan.app.domain.model.TimelinePeriod
 import io.yomzan.app.core.util.DateTimeUtils
 import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.ui.components.AppDetailBottomSheet
@@ -49,6 +50,7 @@ fun TimelineScreen(
     val syncFailed by viewModel.syncFailed.collectAsStateWithLifecycle()
     val goal by viewModel.dailyGoalMinutes.collectAsStateWithLifecycle()
     val detail by viewModel.selectedAppDetail.collectAsStateWithLifecycle()
+    var showJourney by rememberSaveable(selection.window.start, selection.hour) { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
 
     TimelineContent(
@@ -66,9 +68,18 @@ fun TimelineScreen(
         onRefresh = { viewModel.refresh(granted) },
         onExport = exports::open,
         onApp = viewModel::selectApp,
+        onJourney = { showJourney = true },
         appIcon = { AppIconView(it.packageName, it.appLabel, it.isRemoved) }
     )
 
+    if (showJourney && granted && selection.period == TimelinePeriod.DAY) {
+        result.data?.takeIf(selection::matches)?.let { day ->
+            JourneySheet(day, selection.hour, close = { showJourney = false }) { pkg ->
+                showJourney = false
+                viewModel.selectApp(pkg)
+            }
+        }
+    }
     if (picking) {
         YomzanDatePickerDialog(
             initialDateEpochMillis = selection.reference,

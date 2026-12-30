@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface UsageRepository {
 
-    suspend fun syncUsageForDate(dateStartEpochMillis: Long)
+    /** True only for a fresh reading, never a fallback to saved history. */
+    suspend fun syncUsageForDate(dateStartEpochMillis: Long): Boolean
 
     suspend fun syncUsageForRange(startDateEpochMillis: Long, endDateEpochMillis: Long)
 

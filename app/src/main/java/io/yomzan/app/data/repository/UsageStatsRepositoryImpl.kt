@@ -13,6 +13,7 @@ import io.yomzan.app.data.local.entity.DailySummaryEntity
 import io.yomzan.app.domain.model.AppCategory
 import io.yomzan.app.domain.model.AppDetailInfo
 import io.yomzan.app.domain.model.AppHabitLoop
+import io.yomzan.app.domain.model.AppVisit
 import io.yomzan.app.domain.model.AppUsageInfo
 import io.yomzan.app.domain.model.BurnoutRisk
 import io.yomzan.app.domain.model.ContinuousDoomscrollSession
@@ -57,7 +58,6 @@ class UsageStatsRepositoryImpl(
     private val preferences: UserPreferencesRepository
 ) : UsageRepository {
 
-    private val syncLock = kotlinx.coroutines.sync.Mutex()
     private val usageStatsManager: UsageStatsManager? =
         context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
 
@@ -68,20 +68,22 @@ class UsageStatsRepositoryImpl(
         val queryEnd = if (endOfDay > now) now else endOfDay
 
         if (startOfDay >= queryEnd) {
-            return@withContext
+            return@withContext false
         }
 
-        if (!io.yomzan.app.core.util.PermissionHelper.hasUsageStatsPermission(context)) return@withContext
-        syncLock.withLock { saveDay(startOfDay, queryEnd) }
+        if (!io.yomzan.app.core.util.PermissionHelper.hasUsageStatsPermission(context)) return@withContext false
+        val fresh = HistoryWrites.screen.withLock { saveDay(startOfDay, queryEnd) }
         if (startOfDay == DateTimeUtils.getStartOfDay()) detectAndMarkRemovedApps()
+        fresh
     }
 
-    private suspend fun saveDay(startOfDay: Long, queryEnd: Long) {
+    private suspend fun saveDay(startOfDay: Long, queryEnd: Long): Boolean {
         val result = aggregateDayData(startOfDay, queryEnd)
         val usageMap = result.appUsageMap
 
+        // An empty or unavailable event stream cannot refresh the timestamp of an older record.
+        if (usageMap.isEmpty()) return false
         val existingRecords = usageDao.getUsageForDateDirect(startOfDay).associateBy { it.packageName }
-        if (usageMap.isEmpty() && existingRecords.isEmpty()) return
         val overrides = appOverrideDao.getAllOverridesDirect().associateBy { it.packageName }
         val entities = mutableListOf<AppUsageEntity>()
 
@@ -120,16 +122,22 @@ class UsageStatsRepositoryImpl(
         val totalScreenTime = entities.sumOf { it.foregroundTimeMillis }
         val topApp = entities.maxByOrNull { it.foregroundTimeMillis }
 
+        // Keep coverage once older events expire. Never promote a partial day on a failed read.
+        val covered = (queryEnd == DateTimeUtils.getEndOfDay(startOfDay) &&
+            result.sawEarlierActivity) ||
+            usageDao.getSummaryForDate(startOfDay)?.hasFullEventWindow == true
         val summary = DailySummaryEntity(
             dateStartEpochMillis = startOfDay,
             totalScreenTimeMillis = totalScreenTime,
             topPackageName = topApp?.packageName,
             topAppLabel = topApp?.appLabel,
             activeAppsCount = entities.size,
-            lastUpdatedEpochMillis = System.currentTimeMillis()
+            lastUpdatedEpochMillis = System.currentTimeMillis(),
+            hasFullEventWindow = covered
         )
 
         usageDao.upsertDayUsageAndSummary(entities, summary)
+        return refreshed.isNotEmpty()
     }
 
     override suspend fun syncUsageForRange(
@@ -337,6 +345,7 @@ class UsageStatsRepositoryImpl(
                 topApps = topApps,
                 hourlySlots = slots,
                 habitInsights = dayAnalytics?.habitInsights,
+                visits = dayAnalytics?.recordedSessions.orEmpty(),
                 trendComparison = trend
             )
         }.flowOn(Dispatchers.IO)
@@ -664,18 +673,12 @@ class UsageStatsRepositoryImpl(
         var shortSessionsCount: Int = 0
     )
 
-    private data class ClosedSessionMetric(
-        val pkg: String,
-        val start: Long,
-        val end: Long,
-        val duration: Long
-    )
-
     private data class DayAnalyticsResult(
         val appUsageMap: Map<String, ParsedUsage>,
         val hourlySlots: List<HourlyUsageSlot>,
         val habitInsights: HabitInsights,
-        val recordedSessions: List<ClosedSessionMetric> = emptyList()
+        val recordedSessions: List<AppVisit> = emptyList(),
+        val sawEarlierActivity: Boolean = false
     )
 
     private fun aggregateDayData(startTime: Long, queryEnd: Long): DayAnalyticsResult {
@@ -693,6 +696,7 @@ class UsageStatsRepositoryImpl(
         } ?: return DayAnalyticsResult(emptyMap(), emptyList(), HabitInsights())
 
         val event = UsageEvents.Event()
+        var sawEarlierActivity = false
         var pickups = 0
 
         var deviceUnlocks = 0
@@ -729,7 +733,8 @@ class UsageStatsRepositoryImpl(
 
         val hourlyUnlocks = IntArray(24) { 0 }
         val ghostOpensCount = mutableMapOf<String, Int>()
-        val recordedSessions = mutableListOf<ClosedSessionMetric>()
+        val recordedSessions = mutableListOf<AppVisit>()
+        var screenBlock = 0
 
         val sessions = ForegroundSessions(startTime, queryEnd) { pkg, effectiveStart, effectiveEnd ->
             val duration = effectiveEnd - effectiveStart
@@ -753,7 +758,7 @@ class UsageStatsRepositoryImpl(
                 maxSessionEnd = effectiveEnd
             }
 
-            recordedSessions.add(ClosedSessionMetric(pkg, effectiveStart, effectiveEnd, duration))
+            recordedSessions.add(AppVisit(pkg, effectiveStart, effectiveEnd, screenBlock))
             distributeSessionToHourlySlots(pkg, effectiveStart, effectiveEnd)
         }
 
@@ -763,12 +768,13 @@ class UsageStatsRepositoryImpl(
         var totalQuickChecksCount = 0
 
         while (events.hasNextEvent()) {
-            events.getNextEvent(event)
+            if (!events.getNextEvent(event)) return DayAnalyticsResult(emptyMap(), emptyList(), HabitInsights())
             val time = event.timeStamp
             if (time >= queryEnd) break
             when (event.eventType) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> {
                     val pkg = event.packageName ?: continue
+                    if (time < startTime) sawEarlierActivity = true
                     if (sessions.resume(pkg, event.className, time)) {
                         appsLaunchedDuringUnlock++
                         val parsed = usageMap.getOrPut(pkg) { ParsedUsage() }
@@ -812,8 +818,13 @@ class UsageStatsRepositoryImpl(
                         }
                     }
                     sessions.lock(time, keyguard = event.eventType == UsageEvents.Event.KEYGUARD_SHOWN)
+                    screenBlock++
                 }
-                UsageEvents.Event.DEVICE_STARTUP -> sessions.wake()
+                UsageEvents.Event.DEVICE_STARTUP -> {
+                    sessions.finish(time)
+                    screenBlock++
+                    sessions.wake()
+                }
             }
         }
         sessions.finish(queryEnd)
@@ -1007,7 +1018,8 @@ class UsageStatsRepositoryImpl(
             appUsageMap = usageMap,
             hourlySlots = hourlySlots,
             habitInsights = habitInsights,
-            recordedSessions = recordedSessions
+            recordedSessions = recordedSessions,
+            sawEarlierActivity = sawEarlierActivity
         )
     }
 
@@ -1130,13 +1142,13 @@ class UsageStatsRepositoryImpl(
         }
     }
 
-    private fun computeHabitLoops(sessions: List<ClosedSessionMetric>): List<AppHabitLoop> {
+    private fun computeHabitLoops(sessions: List<AppVisit>): List<AppHabitLoop> {
         val transitions = mutableMapOf<Pair<String, String>, MutableList<Long>>()
         val sorted = sessions.sortedBy { it.start }
         for (i in 0 until sorted.size - 1) {
             val curr = sorted[i]
             val next = sorted[i + 1]
-            if (curr.pkg != next.pkg && (next.start - curr.end) <= 20000L) {
+            if (curr.pkg != next.pkg && next.follows(curr)) {
                 transitions.getOrPut(Pair(curr.pkg, next.pkg)) { mutableListOf() }.add(next.duration)
             }
         }

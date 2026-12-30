@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import io.yomzan.app.core.updater.UpdateState
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,7 @@ import io.yomzan.app.ui.theme.LightSurface
 import io.yomzan.app.ui.components.YomzanCard
 import java.time.temporal.ChronoUnit
 
-internal enum class SettingsAction { ACCESS, PLAN, SCREEN, DAILY, APPS, WIDGETS, EXPORT, ERASE, UPDATE }
+internal enum class SettingsAction { ACCESS, PLAN, SCREEN, DAILY, APPS, WIDGETS, HEALTH, LOCK, BACKUP, EXPORT, ERASE, UPDATE }
 
 private val SectionGap = 18.dp
 private val NavClearance = 88.dp
@@ -54,6 +55,8 @@ internal fun SettingsContent(
     warning: @Composable () -> Unit,
     logo: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    lockEnabled: Boolean = false,
+    updateState: UpdateState = UpdateState.Idle,
     reducedMotion: Boolean = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor == 0f
 ) {
     val colors = MaterialTheme.colorScheme
@@ -127,10 +130,20 @@ internal fun SettingsContent(
                 }
                 Section(R.string.settings_tracking) {
                     SettingsGroup {
+                        Preference(Icons.Outlined.MonitorHeart, R.string.health_title,
+                            subtitle = stringResource(R.string.health_subtitle)) { onAction(SettingsAction.HEALTH) }
+                        RowDivider()
+                        Preference(Icons.Outlined.Lock, R.string.lock_title,
+                            value = stringResource(if (lockEnabled) R.string.lock_on else R.string.limit_off),
+                            subtitle = stringResource(R.string.lock_caption)) { onAction(SettingsAction.LOCK) }
+                        RowDivider()
+                        Preference(Icons.Outlined.Restore, R.string.backup_title,
+                            subtitle = stringResource(R.string.backup_summary)) { onAction(SettingsAction.BACKUP) }
+                        RowDivider()
                         Preference(Icons.Outlined.FileDownload, R.string.settings_export_reports,
                             subtitle = stringResource(R.string.export_history_desc)) { onAction(SettingsAction.EXPORT) }
                         RowDivider()
-                        Preference(Icons.Outlined.Lock, R.string.settings_storage, expanded = privacy, reducedMotion = reducedMotion) { privacy = !privacy }
+                        Preference(Icons.Outlined.Storage, R.string.settings_storage, expanded = privacy, reducedMotion = reducedMotion) { privacy = !privacy }
                         AnimatedVisibility(visible = privacy,
                             enter = if (reducedMotion) EnterTransition.None else expandVertically(tween(REVEAL_MS), expandFrom = Alignment.Top) + fadeIn(),
                             exit = if (reducedMotion) ExitTransition.None else shrinkVertically(tween(REVEAL_MS), shrinkTowards = Alignment.Top) + fadeOut()) {
@@ -153,14 +166,25 @@ internal fun SettingsContent(
                         .padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(42.dp).clip(MaterialTheme.shapes.medium)) { logo() }
-                        Column(Modifier.weight(0.85f)) {
-                            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-                            Text(stringResource(R.string.settings_app_version, version), style = MaterialTheme.typography.bodySmall,
-                                color = colors.onSurfaceVariant)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(stringResource(when (updateState) {
+                                is UpdateState.Downloading -> R.string.update_view_progress
+                                is UpdateState.ReadyToInstall -> R.string.update_view_ready
+                                is UpdateState.UpdateAvailable -> R.string.update_view_release
+                                else -> R.string.update_check_button
+                            }), style = MaterialTheme.typography.titleMedium)
+                            val detail = when (updateState) {
+                                is UpdateState.Downloading -> stringResource(R.string.update_downloading,
+                                    (100 * updateState.progress).toInt())
+                                is UpdateState.UpdateAvailable -> stringResource(R.string.update_available_title,
+                                    updateState.info.latestVersion)
+                                is UpdateState.ReadyToInstall -> stringResource(R.string.update_available_title,
+                                    updateState.info.latestVersion)
+                                else -> stringResource(R.string.update_available_title, version)
+                            }
+                            Text(detail, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                         }
-                        Text(stringResource(R.string.update_check_button), modifier = Modifier.weight(1.15f, fill = false),
-                            style = MaterialTheme.typography.labelLarge, color = colors.onSurface)
-                        Icon(Icons.Outlined.Refresh, null, Modifier.size(20.dp), tint = colors.primary)
+                        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = colors.primary)
                     }
                 }
             }

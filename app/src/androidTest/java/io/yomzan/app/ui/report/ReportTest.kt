@@ -19,6 +19,14 @@ class ReportTest {
     private val notes = AppUsageInfo("notes", "Notes", 60_000, 8, category = AppCategory.PRODUCTIVITY)
     private var exported: ReportSnapshot.ScreenTime? = null
 
+    private var reviewOpened = false
+
+    @Test fun opensWeeklyReviewFromAnalytics() = runComposeUiTest {
+        show()
+        onNodeWithText("Weekly Review").performScrollTo().performTouchInput { click() }
+        runOnIdle { assertEquals(true, reviewOpened) }
+    }
+
     private fun ComposeUiTest.show(stale: Boolean = false) {
         val history = ReportHistory(selection, mapOf(
             today.minusDays(1) to listOf(reader, notes),
@@ -32,7 +40,7 @@ class ReportTest {
                 ReportContent(dates, filter, metric,
                     history.analyze(if (stale) ReportFilter() else filter, metric), null,
                     false, true, false, false, { dates = it }, { filter = it }, { metric = it },
-                    {}, {}, { exported = it }, {}, {}, {}, {})
+                    {}, {}, { exported = it }, {}, {}, {}, {}, { reviewOpened = true })
             }
         }
     }

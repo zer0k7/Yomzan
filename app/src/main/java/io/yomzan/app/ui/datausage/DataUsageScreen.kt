@@ -11,6 +11,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.yomzan.app.core.util.DateTimeUtils
 import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.domain.model.DataPeriod
+import io.yomzan.app.domain.model.spikeDay
 import io.yomzan.app.ui.components.AppIconView
 import io.yomzan.app.ui.components.BillingPlanEditor
 import io.yomzan.app.ui.components.DataAppDetailBottomSheet
@@ -36,6 +37,11 @@ fun DataUsageScreen(
     val granted by viewModel.granted.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val saving by viewModel.saving.collectAsStateWithLifecycle()
+    val spikes by viewModel.spikes.collectAsStateWithLifecycle()
+    val day = selection.spikeDay.takeIf { granted == true }
+    val activeSpikes = spikes.takeIf { it.day == day } ?: SpikeState(day)
+    var showSpikes by rememberSaveable(day) { mutableStateOf(false) }
+    var showDrain by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
@@ -52,6 +58,8 @@ fun DataUsageScreen(
     }
     LaunchedEffect(openCycle) {
         if (openCycle) {
+            showSpikes = false
+            showDrain = false
             picking = false
             editing = false
             detail = null
@@ -72,9 +80,21 @@ fun DataUsageScreen(
             onSelect = viewModel::select,
             onGrant = { PermissionHelper.openUsageStatsSettings(context) },
             onRefresh = viewModel::refresh, onPick = { picking = true }, onEdit = { editing = true },
+            spikes = activeSpikes, onSpikes = { showSpikes = true },
+            onDrain = { showDrain = true },
             onExport = exports::open, onApp = { viewModel.clearSaveError(); detail = it },
             appIcon = { AppIconView(it.packageName, it.appLabel, it.isRemoved) }
         )
+    }
+    if (showSpikes && day != null) {
+        SpikeSheet(activeSpikes, close = { showSpikes = false }, retry = viewModel::refresh) {
+            showSpikes = false
+            exports.open(it)
+        }
+    }
+    if (showDrain && granted == true) {
+        val state by viewModel.drain.collectAsStateWithLifecycle()
+        SilentDrainSheet(state, viewModel::refreshDrain, onDismiss = { showDrain = false })
     }
     if (editing) {
         BillingPlanEditor(plan, onDismiss = { editing = false }, onSaved = {

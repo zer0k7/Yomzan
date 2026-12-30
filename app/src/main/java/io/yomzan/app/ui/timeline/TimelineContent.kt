@@ -58,6 +58,7 @@ internal fun TimelineContent(
     onRefresh: () -> Unit,
     onExport: (ReportSnapshot.ScreenTime) -> Unit,
     onApp: (String) -> Unit,
+    onJourney: () -> Unit,
     appIcon: @Composable (AppUsageInfo) -> Unit
 ) {
     // Room can still be delivering the previous window when a new tab is tapped.
@@ -102,8 +103,10 @@ internal fun TimelineContent(
                             CircularProgressIndicator(Modifier.size(28.dp).semantics { contentDescription = loading })
                         }
                     }
-                    visible != null && visible.topApps.isNotEmpty() ->
+                    visible != null && visible.topApps.isNotEmpty() -> {
                         TimelineOverview(visible, selection, dailyGoalMinutes, onSelect)
+                        if (granted && selection.period == TimelinePeriod.DAY) JourneyEntry(onJourney)
+                    }
                     granted && !loadFailed && !syncFailed ->
                         Text(stringResource(R.string.timeline_no_data), Modifier.fillMaxWidth().padding(vertical = 40.dp),
                             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)

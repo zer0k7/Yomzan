@@ -8,5 +8,5 @@ object Constants {
     const val DATASTORE_NAME = "yomzan_preferences"
 
     const val DATABASE_NAME = "yomzan_db"
-    const val DATABASE_VERSION = 6
+    const val DATABASE_VERSION = 8
 }

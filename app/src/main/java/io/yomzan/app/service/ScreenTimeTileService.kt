@@ -61,6 +61,7 @@ class ScreenTimeTileService : TileService() {
 
         serviceScope.launch {
             try {
+                if (publishUsageTile(tile, ready = false)) return@launch
                 val totalMillis = usageRepository.getTodayTotalScreenTimeMillis()
                 val settings = preferencesRepository.userSettingsFlow.first()
                 val goalMillis = settings.dailyGoalMinutes * 60 * 1000L
@@ -85,7 +86,7 @@ class ScreenTimeTileService : TileService() {
                 }
 
                 tile.icon = Icon.createWithResource(this@ScreenTimeTileService, R.drawable.ic_tile_screen_time)
-                tile.updateTile()
+                publishUsageTile(tile, ready = true)
             } catch (_: Exception) {
                 // Silently handle background read failure
             }

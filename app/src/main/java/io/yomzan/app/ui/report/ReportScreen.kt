@@ -1,5 +1,10 @@
 package io.yomzan.app.ui.report
 
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.MaterialTheme
+import io.yomzan.app.domain.model.ReportFilter
+import io.yomzan.app.domain.model.ReportMetric
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +50,7 @@ fun ReportScreen(
     val syncFailed by viewModel.syncFailed.collectAsStateWithLifecycle()
     val day by viewModel.dayFacts.collectAsStateWithLifecycle()
     val detail by viewModel.selectedAppDetail.collectAsStateWithLifecycle()
+    var reviewing by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
 
     ReportContent(
@@ -56,8 +62,28 @@ fun ReportScreen(
         onGrant = { PermissionHelper.openUsageStatsSettings(context) },
         onRetry = { viewModel.refresh(granted) },
         appIcon = { AppIconView(it.packageName, it.appLabel, it.isRemoved) },
-        comparison = { AppComparisonCard(it) }
+        comparison = { AppComparisonCard(it) },
+        onReview = { viewModel.reviewWeek(null); reviewing = true }
     )
+    if (reviewing) {
+        val state by viewModel.review.collectAsStateWithLifecycle()
+        ModalBottomSheet(
+            onDismissRequest = { reviewing = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            WeeklyContent(state, selection.today, viewModel::reviewWeek, viewModel::retryReview,
+                close = { reviewing = false },
+                export = { reviewing = false; exports.open(it) },
+                openDay = { date ->
+                    val start = date.atStartOfDay(DateTimeUtils.IST_ZONE_ID).toInstant().toEpochMilli()
+                    viewModel.setFilter(ReportFilter())
+                    viewModel.setMetric(ReportMetric.TIME)
+                    viewModel.select(selection.dates(start, start))
+                    reviewing = false
+                })
+        }
+    }
     if (picking) {
         YomzanDateRangePickerDialog(
             initialStartEpochMillis = selection.window.start,

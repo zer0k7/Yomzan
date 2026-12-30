@@ -20,6 +20,7 @@ import io.yomzan.app.core.util.DataSizeUtils.formatBytes
 import io.yomzan.app.core.util.DateTimeUtils
 import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
+import io.yomzan.app.data.local.preferences.AppLockStore
 import io.yomzan.app.domain.model.*
 import io.yomzan.app.domain.repository.NetworkUsageRepository
 import io.yomzan.app.domain.repository.UsageRepository
@@ -72,6 +73,20 @@ object YomzanWidgetUpdater {
         }
     }
 
+    internal fun lockedView(context: Context): RemoteViews {
+        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java)
+            .setAction("io.yomzan.app.OPEN_LOCKED").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return RemoteViews(context.packageName, R.layout.widget_locked).apply {
+            setOnClickPendingIntent(R.id.widget_root, open)
+        }
+    }
+
+    internal fun redact(context: Context) {
+        val ids = installed(context).keys.toIntArray()
+        if (ids.isNotEmpty()) AppWidgetManager.getInstance(context).updateAppWidget(ids, lockedView(context))
+    }
+
     fun updateAll(context: Context) {
         if (installed(context).isEmpty()) return
         WorkManager.getInstance(context).enqueueUniqueWork(
@@ -92,6 +107,12 @@ class RefreshWidgetsWorker @AssistedInject constructor(
         val widgets = YomzanWidgetUpdater.installed(context)
         if (widgets.isEmpty()) return Result.success()
         val manager = AppWidgetManager.getInstance(context)
+        var locked = false
+        AppLockStore.publish(context) { hidden ->
+            locked = hidden
+            if (hidden) YomzanWidgetUpdater.redact(context)
+        }
+        if (locked) return Result.success()
         val settings = preferences.userSettingsFlow.first()
         val access = PermissionHelper.hasUsageStatsPermission(context)
         val start = DateTimeUtils.getStartOfDay()
@@ -144,7 +165,9 @@ class RefreshWidgetsWorker @AssistedInject constructor(
                 setViewVisibility(R.id.widget_placeholder, View.GONE)
                 setInt(R.id.widget_root, "setBackgroundResource", drawing.background)
             }
-            manager.updateAppWidget(id, views)
+            AppLockStore.publish(context) { hidden ->
+                manager.updateAppWidget(id, if (hidden) YomzanWidgetUpdater.lockedView(context) else views)
+            }
         }
         return Result.success()
     }

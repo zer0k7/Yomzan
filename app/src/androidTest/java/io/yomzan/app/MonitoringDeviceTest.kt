@@ -13,6 +13,9 @@ import io.yomzan.app.data.local.YomzanDatabase
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
 import io.yomzan.app.data.repository.UsageStatsRepositoryImpl
 import io.yomzan.app.domain.model.CustomAppOverride
+import io.yomzan.app.domain.model.ReturnWindow
+import io.yomzan.app.domain.model.TimelinePeriod
+import io.yomzan.app.domain.model.journey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -54,12 +57,37 @@ class MonitoringDeviceTest {
         val db = Room.inMemoryDatabaseBuilder(context, YomzanDatabase::class.java).build()
         try {
             val repository = UsageStatsRepositoryImpl(context, db.usageDao(), db.appOverrideDao(),
-                AppIconHelper(context), UserPreferencesRepository(context))
+                AppIconHelper(context), UserPreferencesRepository(context, db))
             repository.syncUsageForDate(start)
             val report = repository.getDailyUsage(start).first()
             assumeTrue("No activity available for yesterday", report.totalScreenTimeMillis > 0)
             assertTrue(report.totalScreenTimeMillis <= end - start)
             assertEquals(report.totalScreenTimeMillis, report.hourlySlots.sumOf { it.totalDurationMillis })
+            val day = repository.getTimelineData(TimelinePeriod.DAY, start).first()
+            val journey = day.journey(null)
+            assertEquals(day.hourlySlots.sumOf { it.totalDurationMillis }, journey.active)
+            assertTrue(day.visits.all { it.start >= start && it.end <= end && it.duration > 0 })
+            assertTrue(day.visits.zipWithNext().all { (a, b) -> a.end <= b.start })
+            val events = day.visits.groupBy { it.pkg }
+            for ((interval, returns) in journey.returns) {
+                assertTrue(returns.active <= journey.active)
+                for (entry in returns.apps) {
+                    val appEvents = events.getValue(entry.pkg)
+                    for (visit in entry.visits) {
+                        val previous = appEvents.last { it.end <= visit.stop.start }
+                        assertEquals(visit.stop.start - previous.end, visit.away)
+                        assertTrue(visit.away in 1..interval.millis)
+                        assertEquals(visit.stop.active, appEvents.filter {
+                            it.start >= visit.stop.start && it.end <= visit.stop.end
+                        }.sumOf { it.duration })
+                    }
+                }
+            }
+            assertTrue(ReturnWindow.entries.map { journey.returns.getValue(it).count }
+                .zipWithNext().all { (short, long) -> short <= long })
+            day.hourlySlots.forEach { slot ->
+                assertEquals(slot.totalDurationMillis, day.journey(slot.hour).active)
+            }
             val app = report.apps.maxBy { it.totalTimeForegroundMillis }
             repository.saveAppOverride(CustomAppOverride(app.packageName, dailyLimitMinutes = 30))
             val detail = repository.getAppDetail(app.packageName, start).first()

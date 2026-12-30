@@ -2,6 +2,8 @@ package io.yomzan.app.core.updater
 
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
+import org.json.JSONObject
 
 data class AppUpdateInfo(
     val latestVersion: String,
@@ -36,6 +38,7 @@ data class AppUpdateInfo(
         fun assetName(version: String) = "yomzan-v$version.apk"
 
         fun version(tag: String) = versionTag.matchEntire(tag)?.groupValues?.get(1)
+            ?.takeIf { value -> value.split('.').all { it.toIntOrNull() != null } }
 
         fun checksum(digest: String?, body: String): String? {
             val published = shaRow.find(body)?.groupValues?.get(1)
@@ -69,3 +72,31 @@ sealed class UpdateState {
 }
 
 enum class Failure { CHECK, ASSET, DOWNLOAD, INTEGRITY, INSTALL }
+
+internal fun parseGitHubRelease(json: JSONObject, installed: String): UpdateState {
+    val invalid = UpdateState.Error(Failure.ASSET)
+    if (json.optBoolean("draft") || json.optBoolean("prerelease")) return invalid
+    val version = AppUpdateInfo.version(json.optString("tag_name")) ?: return invalid
+    if (AppUpdateInfo.compareVersions(version, installed) <= 0) return UpdateState.UpToDate
+
+    val body = json.optString("body").takeUnless { json.isNull("body") }.orEmpty()
+    val assets = json.optJSONArray("assets") ?: return invalid
+    val apk = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
+        .singleOrNull { it.optString("name") == AppUpdateInfo.assetName(version) } ?: return invalid
+    val size = apk.optLong("size")
+    if (apk.optString("state") != "uploaded" || size <= 0) return invalid
+    val digest = AppUpdateInfo.checksum(apk.optString("digest").takeUnless { apk.isNull("digest") }, body)
+        ?: return invalid
+    return UpdateState.UpdateAvailable(AppUpdateInfo(version, ReleaseNotes.parse(body), size, digest))
+}
+
+internal object UpdatePolicy {
+    private val cooldown = TimeUnit.MINUTES.toMillis(15)
+
+    fun due(now: Long, lastSuccess: Long?) =
+        lastSuccess == null || now < lastSuccess || now - lastSuccess >= cooldown
+
+    fun shouldAnnounce(version: String, shown: String?): Boolean =
+        shown == null || AppUpdateInfo.version("v$shown") == null ||
+            AppUpdateInfo.compareVersions(version, shown) > 0
+}

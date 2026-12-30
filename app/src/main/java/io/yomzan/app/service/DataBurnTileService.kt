@@ -62,6 +62,7 @@ class DataBurnTileService : TileService() {
 
         serviceScope.launch {
             try {
+                if (publishUsageTile(tile, ready = false)) return@launch
                 val startOfDay = DateTimeUtils.getStartOfDay()
                 val summary = networkUsageDao.getDailySummary(startOfDay).first()
                 val settings = preferencesRepository.userSettingsFlow.first()
@@ -83,7 +84,7 @@ class DataBurnTileService : TileService() {
                 }
 
                 tile.icon = Icon.createWithResource(this@DataBurnTileService, R.drawable.ic_tile_data_burn)
-                tile.updateTile()
+                publishUsageTile(tile, ready = true)
             } catch (_: Exception) {
                 // Silently handle background error
             }

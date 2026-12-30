@@ -239,7 +239,8 @@ data class TimelineData(
     val hourlySlots: List<HourlyUsageSlot> = emptyList(),
     val habitInsights: HabitInsights? = null,
     val trendComparison: TrendComparison? = null,
-    val forecast: ScreenTimeForecast? = null
+    val forecast: ScreenTimeForecast? = null,
+    val visits: List<AppVisit> = emptyList()
 )
 
 data class ReportFilter(

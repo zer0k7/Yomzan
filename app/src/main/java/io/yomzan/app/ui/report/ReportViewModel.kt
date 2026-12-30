@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.yomzan.app.core.util.DateTimeUtils
+import io.yomzan.app.data.repository.WeeklyReviewRepository
 import io.yomzan.app.domain.model.*
 import io.yomzan.app.domain.usecase.GetAppDetailUseCase
 import io.yomzan.app.domain.usecase.GetReportUseCase
@@ -23,6 +24,7 @@ internal data class ReportResult(val analysis: ReportAnalysis? = null, val faile
 
 @HiltViewModel
 class ReportViewModel @Inject constructor(
+    private val weekly: WeeklyReviewRepository,
     private val reports: GetReportUseCase,
     private val syncUsageDataUseCase: SyncUsageDataUseCase,
     private val getAppDetailUseCase: GetAppDetailUseCase,
@@ -30,6 +32,22 @@ class ReportViewModel @Inject constructor(
 ) : ViewModel() {
     private val current = MutableStateFlow(ReportSelection())
     val selection = current.asStateFlow()
+    private val reviewEnd = MutableStateFlow<java.time.LocalDate?>(null)
+    private val reviewRetry = MutableStateFlow(0)
+    internal val review = combine(current.map { it.today }.distinctUntilChanged(), reviewEnd, reviewRetry) {
+            today, end, _ -> ReviewWeek(minOf(today, end ?: today))
+        }.flatMapLatest { week ->
+            weekly.observe(week).map { ReviewState(week, it) }
+                .onStart { emit(ReviewState(week)) }
+                .catch { emit(ReviewState(week, failed = true)) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
+
+    internal fun reviewWeek(week: ReviewWeek?) {
+        reviewEnd.value = week?.end?.takeIf { it < current.value.today }
+    }
+
+    internal fun retryReview() { reviewRetry.value++ }
+
     private val criteria = MutableStateFlow(ReportFilter())
     val filter = criteria.asStateFlow()
     private val ranking = MutableStateFlow(ReportMetric.TIME)

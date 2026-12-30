@@ -11,6 +11,26 @@ import org.junit.Test
 class AppUpdateManagerTest {
 
     @Test
+    fun resumesRespectTheCooldownButRecoverFromClockChanges() {
+        val last = 1000L
+        assertTrue(UpdatePolicy.due(last, null))
+        assertFalse(UpdatePolicy.due(last, last))
+        assertFalse(UpdatePolicy.due(last + 899_999L, last))
+        assertTrue(UpdatePolicy.due(last + 900_000L, last))
+        assertTrue(UpdatePolicy.due(last - 1L, last))
+    }
+
+    @Test
+    fun foregroundAndWorkerShareOneAnnouncementPerRelease() {
+        assertTrue(UpdatePolicy.shouldAnnounce("2.2.0", null))
+        assertFalse(UpdatePolicy.shouldAnnounce("2.2.0", "2.2.0"))
+        assertFalse(UpdatePolicy.shouldAnnounce("2.1.0", "2.2.0"))
+        assertTrue(UpdatePolicy.shouldAnnounce("2.10.0", "2.9.0"))
+        assertTrue(UpdatePolicy.shouldAnnounce("2.1.0", "legacy"))
+        assertNull(AppUpdateInfo.version("v99999999999.0.0"))
+    }
+
+    @Test
     fun onlyHighlightsSurviveGithubFormatting() {
         val body = """
             # Yomzan

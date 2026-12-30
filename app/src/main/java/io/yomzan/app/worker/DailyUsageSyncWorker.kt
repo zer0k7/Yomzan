@@ -7,16 +7,14 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import io.yomzan.app.core.util.PermissionHelper
-import io.yomzan.app.domain.usecase.SyncUsageDataUseCase
-import io.yomzan.app.core.util.DateTimeUtils
+import io.yomzan.app.data.repository.TrackingHealthRepository
 
 @HiltWorker
 class DailyUsageSyncWorker @AssistedInject constructor(
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters,
     private val cycleAlert: CycleAlert,
-    private val syncUsageDataUseCase: SyncUsageDataUseCase,
-    private val syncDataUsageUseCase: io.yomzan.app.domain.usecase.SyncDataUsageUseCase,
+    private val tracking: TrackingHealthRepository,
 ) : CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -25,19 +23,13 @@ class DailyUsageSyncWorker @AssistedInject constructor(
         }
 
         return try {
-            // Revisit yesterday to capture the interval between the last run and midnight IST.
-            val today = DateTimeUtils.getStartOfDay()
-            val yesterday = DateTimeUtils.getStartOfDay(today - 1)
-            syncUsageDataUseCase.syncDate(yesterday)
-            syncUsageDataUseCase.syncDate(today)
-            syncDataUsageUseCase.syncDate(yesterday)
-            syncDataUsageUseCase.syncDate(today)
+            val sync = tracking.sync(background = true)
             io.yomzan.app.ui.widget.YomzanWidgetUpdater.updateAll(context)
             io.yomzan.app.service.YomzanTileUpdater.updateAll(context)
 
             // An unavailable notification service must not trigger another usage sync.
             try {
-                cycleAlert.checkAfterSync()
+                if (sync.networkRead) cycleAlert.checkAfterSync()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

@@ -35,9 +35,10 @@ object AppModule {
     @Provides
     @Singleton
     fun provideUserPreferencesRepository(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        database: io.yomzan.app.data.local.YomzanDatabase
     ): UserPreferencesRepository {
-        return UserPreferencesRepository(context)
+        return UserPreferencesRepository(context, database)
     }
 
     @Provides

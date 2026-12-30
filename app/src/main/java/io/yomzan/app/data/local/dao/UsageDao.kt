@@ -39,6 +39,17 @@ interface UsageDao {
     @Query("SELECT * FROM app_usage_records WHERE isRemoved = 1 ORDER BY dateStartEpochMillis DESC")
     fun getRemovedAppsUsage(): Flow<List<AppUsageEntity>>
 
+    @Transaction
+    suspend fun activePackagesForDrain(day: Long): Set<String>? {
+        val summary = getSummaryForDate(day) ?: return null
+        if (!summary.hasFullEventWindow || summary.totalScreenTimeMillis <= 0) return null
+        val rows = getUsageForDateDirect(day)
+        if (rows.size != summary.activeAppsCount ||
+            rows.sumOf { it.foregroundTimeMillis } != summary.totalScreenTimeMillis) return null
+        return rows.filter { it.foregroundTimeMillis > 0 || it.launchCount > 0 }
+            .mapTo(hashSetOf()) { it.packageName }
+    }
+
     @Query("UPDATE app_usage_records SET isRemoved = 1 WHERE packageName = :packageName")
     suspend fun markAppAsRemoved(packageName: String)
 

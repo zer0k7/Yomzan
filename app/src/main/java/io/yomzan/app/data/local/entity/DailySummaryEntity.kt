@@ -1,5 +1,6 @@
 package io.yomzan.app.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -11,5 +12,6 @@ data class DailySummaryEntity(
     val topPackageName: String?,
     val topAppLabel: String?,
     val activeAppsCount: Int,
-    val lastUpdatedEpochMillis: Long = System.currentTimeMillis()
+    val lastUpdatedEpochMillis: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "0") val hasFullEventWindow: Boolean = false
 )
