@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="How Yomzan uses Android Usage Access, stores app and network history, and lets you export or delete it.">
+  <title>Privacy policy · Yomzan</title>
+  <link rel="canonical" href="https://nexvara.in/privacy.html">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <style>
+    @font-face{font-family:DM;src:url(assets/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+    *{box-sizing:border-box}
+    :root{color-scheme:light dark;--bg:#f6f8ff;--ink:#101935;--copy:#354362;--link:#293fe8;--rule:#ced6ee}
+    @media(prefers-color-scheme:dark){:root{--bg:#0b1021;--ink:#f4f6ff;--copy:#c0cbe6;--link:#c4ff50;--rule:#354362}}
+    body{margin:0 auto;padding:0 clamp(20px,5vw,48px) 4rem;max-width:51rem;background:var(--bg);color:var(--copy);font:1.08rem/1.65 DM,system-ui,sans-serif;overflow-wrap:anywhere}
+    header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.4rem 0}
+    header{border-bottom:1px solid var(--rule)}
+    footer{margin-top:3rem;border-top:1px solid var(--rule)}
+    a{color:var(--link);text-underline-offset:.22em}
+    a:focus-visible{outline:3px solid var(--link);outline-offset:4px}
+    header a{display:flex;align-items:center;gap:.65rem;font-size:1.45rem;font-weight:800;text-decoration:none;color:var(--ink)}
+    img{border-radius:12px}
+    h1,h2,strong{color:var(--ink)}
+    h1{font-size:clamp(2.5rem,8vw,4.4rem);letter-spacing:-.065em;line-height:1.04;margin:1em 0 .35em}
+    h2{margin:2em 0 .5em;font-size:1.55rem;line-height:1.18;letter-spacing:-.035em}
+    p,li{margin:.75em 0}ul{padding-left:1.25rem}
+    .intro{font-size:1.25rem;line-height:1.5;max-width:38rem}
+  </style>
+</head>
+<body>
+  <header><a href="./"><img width="44" height="44" src="assets/logo.svg" alt="">Yomzan</a><small>Updated 31 December 2026</small></header>
+  <main>
+    <h1>Privacy policy</h1>
+    <p class="intro">Yomzan keeps your screen time and network history on your device. You choose whether to export, share or back it up.</p>
+    <p>This policy covers Yomzan for Android, developed by <a href="https://github.com/zer0k7">zer0k7</a>. You can use the app without an account. We do not sell usage data or use it for advertising.</p>
+    <h2>What Yomzan reads and why</h2>
+    <p>With your permission, Yomzan reads Android usage events and network counters to prepare timelines, budgets and reports. Periodic background sync records daily totals even when the app is closed. You can revoke Usage Access in Android settings.</p>
+    <ul>
+      <li><strong>App activity.</strong> App names, package identifiers, categories, foreground time, launches and device unlock counts help show where time went. App Journey uses recent events in memory without saving a separate sequence of switches.</li>
+      <li><strong>Network activity.</strong> Yomzan reads mobile and Wi-Fi byte counts, including upload, download and hotspot totals where available. It does not read messages, websites or traffic contents.</li>
+      <li><strong>Installed apps.</strong> Yomzan uses package information to display icons, labels and categories and to recognise removed apps. Saved history can include apps you have since uninstalled.</li>
+      <li><strong>Settings and diagnostics.</strong> Goals, plan dates, preferences and recent sync results are stored locally. Tracking health shows whether records are missing.</li>
+    </ul>
+    <h2>What other people can see</h2>
+    <p>Widgets, quick settings tiles and an optional mobile plan warning can display usage figures. Notifications are optional. If you enable App Lock, Android authenticates you with your device credentials or a supported biometric. Yomzan receives the result, never the credential or biometric. App Lock hides usage figures on those surfaces and protects access to the app. It does not encrypt the local database or cover files you already exported.</p>
+    <h2>When information leaves your phone</h2>
+    <p><strong>Reports and backups.</strong> Exports can include identifiable app names, dates and usage totals. Choose a trusted destination. Sharing passes the file to the app you select. A storage provider may sync saved files. Yomzan encrypts manual backups with your password before saving them, uses a temporary encrypted file during backup or restore, and does not store the password. Android automatic backup is disabled.</p>
+    <p><strong>Software updates.</strong> The GitHub edition contacts GitHub over HTTPS after setup when you open the app or check for updates. Enabling release notifications schedules checks about every six hours when connected. GitHub and its download hosts receive connection details such as your IP address. These requests contain no usage records. APK downloads and installation access require your action. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</p>
+    <p><strong>External links.</strong> When you open a web page, the host receives ordinary web request information. This website is hosted on <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages</a>. A link opens in your browser.</p>
+    <h2>How to remove your records</h2>
+    <p>Saved daily records have no automatic expiry. Use <strong>Settings → Storage and privacy → Erase local history</strong> to delete saved history and per-app settings. This leaves global preferences, goals and your mobile plan in place. Android may still hold recent activity, which a later sync can read if Usage Access remains on.</p>
+    <p>To remove all private Yomzan data, clear app storage in Android settings or uninstall Yomzan. Delete backups, exports and any shared copies separately at their destinations.</p>
+    <h2>Questions about privacy</h2>
+    <p>Email <a href="mailto:support@zer0k7lab.tech">support@zer0k7lab.tech</a> for privacy questions. We use the address and details you provide to respond to your request. Please leave out passwords, backups and identifiable app history. Keep personal details out of public GitHub issues.</p>
+    <p>Changes to this policy will appear here with a revised date.</p>
+  </main>
+  <footer><a href="./">Yomzan home</a><a href="https://github.com/zer0k7/Yomzan/blob/main/SUPPORT.md">Support</a><a href="https://github.com/zer0k7/Yomzan/security">Security</a></footer>
+</body>
+</html>
