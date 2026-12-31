@@ -1,0 +1,66 @@
+name: Android compatibility
+
+on:
+  workflow_dispatch:
+    inputs:
+      coverage:
+        description: Android versions to exercise
+        required: true
+        type: choice
+        default: quick
+        options:
+          - quick
+          - stable
+          - preview
+          - all
+      layouts:
+        description: Also test a compact phone and a landscape tablet with larger text
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-compatibility-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  emulator:
+    name: Android image ${{ matrix.api }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        api: ${{ fromJSON(inputs.coverage == 'all' && '[26,27,28,29,30,31,32,33,34,35,36,37,"Dev"]' || inputs.coverage == 'stable' && '[26,27,28,29,30,31,32,33,34,35,36,37]' || inputs.coverage == 'preview' && '["Dev"]' || '[26,35,37]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Compile instrumentation and emulator APKs on the runner
+        run: bash gradlew --no-daemon -PyomzanEmulator=true :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Run on a disposable emulator
+        env:
+          HOST_KIND: ${{ runner.environment }}
+          ANDROID_IMAGE: ${{ matrix.api }}
+          EXTRA_LAYOUTS: ${{ inputs.layouts }}
+        run: bash .github/scripts/android-compatibility.sh
+      - name: Keep test reports and emulator screenshots only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.api }}-reports
+          path: |
+            compatibility-results/*.txt
+            compatibility-results/*.png
+          if-no-files-found: warn
+          retention-days: 7

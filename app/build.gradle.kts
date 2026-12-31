@@ -30,10 +30,6 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
     }
 
     signingConfigs {
@@ -64,7 +60,20 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Only the opt-in GitHub emulator suite needs Intel system images.
+            ndk {
+                if (providers.gradleProperty("yomzanEmulator").orNull == "true") {
+                    abiFilters += listOf("x86", "x86_64")
+                } else {
+                    abiFilters += "arm64-v8a"
+                }
+            }
+        }
         release {
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
