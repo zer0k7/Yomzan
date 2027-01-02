@@ -149,7 +149,7 @@ class IntelligenceRepository @Inject constructor(private val database: YomzanDat
         val fortnight = verified.filter { it.day >= first }
         val shift = if (fortnight.size == FORTNIGHT) {
             val net = fortnight.sumOf { if (it.day >= middle) it.amount else -it.amount }
-            val changes = dao.changes(first, middle, end).map { AppChange(it.appLabel, it.change) }
+            val changes = dao.changes(first, middle, end).map { AppTimeDelta(it.appLabel, it.change) }
             if (changes.sumOf { it.millis } == net) timeShift(changes, net) else null
         } else null
         val hours = dao.midnightReadings(nightStart, end).associate {

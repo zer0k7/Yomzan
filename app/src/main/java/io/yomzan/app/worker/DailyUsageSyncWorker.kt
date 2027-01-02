@@ -9,6 +9,7 @@ import dagger.assisted.AssistedInject
 import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.data.repository.TrackingHealthRepository
 import io.yomzan.app.data.repository.IntelligenceRepository
+import kotlinx.coroutines.CancellationException
 
 @HiltWorker
 class DailyUsageSyncWorker @AssistedInject constructor(

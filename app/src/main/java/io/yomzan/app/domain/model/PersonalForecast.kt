@@ -111,10 +111,10 @@ internal object PersonalForecast {
     }
 }
 
-internal data class AppChange(val label: String, val millis: Long)
-internal data class TimeShift(val decrease: AppChange, val increase: AppChange, val net: Long)
+internal data class AppTimeDelta(val label: String, val millis: Long)
+internal data class TimeShift(val decrease: AppTimeDelta, val increase: AppTimeDelta, val net: Long)
 
-internal fun timeShift(changes: List<AppChange>, net: Long): TimeShift? {
+internal fun timeShift(changes: List<AppTimeDelta>, net: Long): TimeShift? {
     val down = changes.minByOrNull { it.millis } ?: return null
     val up = changes.maxByOrNull { it.millis } ?: return null
     if (down.millis >= 0 || up.millis <= 0) return null

@@ -84,9 +84,9 @@ class PersonalForecastTest {
     }
 
     @Test fun showsTotalChangeAcrossAllAppsAndRequiresOppositeDirections() {
-        val decrease = AppChange("First", -90L)
-        val increase = AppChange("Second", 55L)
-        val changes = listOf(decrease, increase, AppChange("Third", 20L))
+        val decrease = AppTimeDelta("First", -90L)
+        val increase = AppTimeDelta("Second", 55L)
+        val changes = listOf(decrease, increase, AppTimeDelta("Third", 20L))
         assertEquals(TimeShift(decrease, increase, -15L), timeShift(changes, -15L))
         assertNull(timeShift(listOf(increase), 55L))
     }
