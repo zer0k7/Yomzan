@@ -1,18 +1,18 @@
 ## What's New
 
-- **Weekly Review.** Compare screen time, mobile data and Wi-Fi across matching weekdays. Open a day or export the whole week.
-- **Silent Data Drain and Data Spikes.** See which apps used mobile data without recorded activity and spot unusual jumps in usage.
-- **App Lock and encrypted backups.** Protect Yomzan with your device lock. Save and restore your history, goals and settings with a password.
+- **Yomzan Intelligence.** Turn it on in Settings to forecast tomorrow’s screen time and mobile data. Learning stays on your device.
+- **Unusual usage.** See which apps stood out yesterday and compare their screen time with the same weekday over the past four weeks.
+- **What If and Personal Experiments.** Preview how cutting time in an app could change your day, then try a goal for a week and review the results.
 
 ## Improvements & Fixes
 
-- **Timeline.** Follow your path between apps with App Journey and see how often you return to an app after leaving it.
-- **Tracking health.** Check when sync last succeeded and spot gaps in your saved history. Preview widgets in your chosen theme.
-- **Updates.** Read highlights, follow download progress and opt in to one quiet notification per new release.
+- **Forecast accuracy.** Compare predictions with actual usage over 7 or 14 days. See when Yomzan adjusts to a change in your routine.
+- **Data planning.** Check whether a download fits your allowance and see how long your data could last before renewal.
+- **Tracking reliability.** Incomplete network readings stay separate from measured zeroes. App comparisons now check each day’s totals before counting it.
 
 ## Verification & Integrity
 
-**Android 8.0+** · **ARM64** (`arm64-v8a`) · **Version 2.2.0** (build 22)
+**Android 8.0+** · **ARM64** (`arm64-v8a`) · **Version 2.3.0** (build 23)
 
 <!-- signed-apk -->
 
@@ -20,7 +20,7 @@ GitHub Actions verifies the signature, package name and version before publishin
 
 ## Installation
 
-1. Open **Settings → Check for updates** in Yomzan, or download [**yomzan-v2.2.0.apk**](https://github.com/zer0k7/Yomzan/releases/download/v2.2.0/yomzan-v2.2.0.apk) and open it on your phone.
+1. Open **Settings → Check for updates** in Yomzan, or download [**yomzan-v2.3.0.apk**](https://github.com/zer0k7/Yomzan/releases/download/v2.3.0/yomzan-v2.3.0.apk) and open it on your phone.
 2. Install over your existing Yomzan app to keep your history. On a new installation, grant **Usage Access** during setup.
 
-[User guide](https://github.com/zer0k7/Yomzan/blob/v2.2.0/docs/GUIDE.md) · [Privacy](https://github.com/zer0k7/Yomzan/blob/v2.2.0/PRIVACY.md) · [Get help](https://github.com/zer0k7/Yomzan/blob/v2.2.0/SUPPORT.md)
+[User guide](https://github.com/zer0k7/Yomzan/blob/v2.3.0/docs/GUIDE.md) · [Privacy](https://github.com/zer0k7/Yomzan/blob/v2.3.0/PRIVACY.md) · [Get help](https://github.com/zer0k7/Yomzan/blob/v2.3.0/SUPPORT.md)
