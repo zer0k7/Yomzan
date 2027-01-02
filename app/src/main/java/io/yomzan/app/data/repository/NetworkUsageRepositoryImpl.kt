@@ -103,7 +103,8 @@ class NetworkUsageRepositoryImpl @Inject constructor(
         includeInsights: Boolean,
         refresh: Boolean
     ): DayRead = HistoryWrites.network.withLock {
-        val today = DateTimeUtils.getStartOfDay()
+        val readStarted = System.currentTimeMillis()
+        val today = DateTimeUtils.getStartOfDay(readStarted)
         if (day > today) return@withLock DayRead(DailyDataUsageSummary(day), false)
         val saved = networkDao.getDailySummary(day).first()
         val end = DateTimeUtils.getEndOfDay(day)
@@ -118,7 +119,12 @@ class NetworkUsageRepositoryImpl @Inject constructor(
                     fresh.totalWifiBytes >= saved.totalWifiBytes &&
                     fresh.totalMobileBytes >= saved.totalMobileBytes &&
                     fresh.appUsageList.sumOf { it.totalBytes } >= oldBytes)) {
-                if (fresh.grandTotalBytes > 0 || fresh.appUsageList.isNotEmpty()) saveSummaryToDb(fresh, day)
+                // An empty historical query can also mean Android discarded the counters.
+                // Confirm a zero only if we already observed this day while it was live.
+                val observed = day == today || (saved != null && saved.lastUpdatedEpochMillis > day)
+                val empty = fresh.grandTotalBytes == 0L && fresh.appUsageList.isEmpty()
+                if (empty && !observed) return@withLock DayRead(fresh.copy(incomplete = true), false)
+                if (!empty || !incomplete) saveSummaryToDb(fresh, day, readStarted)
                 return@withLock DayRead(fresh, !fresh.incomplete)
             }
         }
@@ -136,12 +142,13 @@ class NetworkUsageRepositoryImpl @Inject constructor(
             dateEpochMillis = day, totalWifiRxBytes = snapshot.totalWifiRxBytes,
             totalWifiTxBytes = snapshot.totalWifiTxBytes, totalMobileRxBytes = snapshot.totalMobileRxBytes,
             totalMobileTxBytes = snapshot.totalMobileTxBytes, totalHotspotBytes = snapshot.totalHotspotBytes,
-            appUsageList = apps, incomplete = incomplete
+            appUsageList = apps, incomplete = incomplete ||
+                (day < today && snapshot.lastUpdatedEpochMillis < end)
         )
         DayRead(cached, false)
     }
 
-    private suspend fun saveSummaryToDb(summary: DailyDataUsageSummary, startOfDay: Long) {
+    private suspend fun saveSummaryToDb(summary: DailyDataUsageSummary, startOfDay: Long, readStarted: Long) {
         val dailyEntity = DailyDataUsageEntity(
             dateStartEpochMillis = startOfDay,
             totalWifiRxBytes = summary.totalWifiRxBytes,
@@ -153,7 +160,8 @@ class NetworkUsageRepositoryImpl @Inject constructor(
             totalHotspotBytes = summary.totalHotspotBytes,
             grandTotalBytes = summary.grandTotalBytes,
             // Keep partial counters for history, but retry this day on a later read.
-            lastUpdatedEpochMillis = if (summary.incomplete) startOfDay else System.currentTimeMillis()
+            // A query started before midnight can finish after midnight.
+            lastUpdatedEpochMillis = if (summary.incomplete) startOfDay else readStarted
         )
 
         val appEntities = summary.appUsageList.map { app ->

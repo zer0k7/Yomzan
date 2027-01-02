@@ -57,7 +57,8 @@ internal fun DataContent(
     onDrain: () -> Unit,
     spikes: SpikeState,
     onSpikes: () -> Unit,
-    refreshing: Boolean = false
+    refreshing: Boolean = false,
+    forecast: CycleForecast? = null
 ) {
     val plan = settings.billingPlan
     val window = selection.window(plan)
@@ -84,7 +85,12 @@ internal fun DataContent(
             if (reading != null && summary != null) {
                 val cycle = selection.period == DataPeriod.BILLING_CYCLE
                 val budget = if (granted) reading.budget(settings) else null
-                if (cycle && budget != null) BudgetCard(budget, true, onEdit)
+                val outlook = forecast?.takeIf {
+                    cycle && granted && !failed && it.matches(reading, plan) &&
+                        selection.today == DateTimeUtils.getStartOfDay(it.asOf)
+                }
+                if (cycle && budget != null) BudgetCard(budget, true, onEdit, outlook)
+                if (outlook != null && !plan.hasAllowance) CycleForecastPanel(outlook)
                 TrafficCard(selection, summary, reading.full, onSelect)
                 if (!cycle && budget != null && filter.selectedHour == null) BudgetCard(budget, false, onEdit)
             }

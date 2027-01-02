@@ -1,6 +1,11 @@
 package io.yomzan.app.data.local
 
 import io.yomzan.app.data.local.dao.SettingsDao
+import io.yomzan.app.data.local.dao.ForecastRow
+import io.yomzan.app.data.local.dao.LearningControl
+import io.yomzan.app.data.local.dao.IntelligenceDao
+import io.yomzan.app.data.local.dao.MidnightRow
+import io.yomzan.app.data.local.dao.ExperimentRow
 import io.yomzan.app.data.local.entity.SettingsEntity
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -17,6 +22,10 @@ import io.yomzan.app.data.local.entity.DailySummaryEntity
 @Database(
     entities = [
         SettingsEntity::class,
+        LearningControl::class,
+        ForecastRow::class,
+        MidnightRow::class,
+        ExperimentRow::class,
         AppUsageEntity::class,
         DailySummaryEntity::class,
         AppOverrideEntity::class,
@@ -27,6 +36,7 @@ import io.yomzan.app.data.local.entity.DailySummaryEntity
     exportSchema = false
 )
 abstract class YomzanDatabase : RoomDatabase() {
+    abstract fun intelligenceDao(): IntelligenceDao
     abstract fun settingsDao(): SettingsDao
     abstract fun usageDao(): UsageDao
     abstract fun appOverrideDao(): AppOverrideDao

@@ -100,6 +100,16 @@ class CompatibilityTest {
         awaitNode(hasText(label(R.string.settings_permission_status_granted))).assertIsDisplayed()
         snapshot("settings")
 
+        awaitNode(hasText(label(R.string.intel_title)) and hasClickAction())
+            .performScrollTo().assertIsDisplayed().performTouchInput { click() }
+        heading(R.string.intel_title)
+        awaitNode(hasText(label(R.string.intel_enable))).performScrollTo().performClick()
+        awaitNode(hasContentDescription(label(R.string.dash_screen)) and hasClickAction()).assertIsDisplayed()
+        if (profile == "tablet") heading(R.string.dash_screen)
+        snapshot("intelligence")
+        awaitNode(hasContentDescription(label(R.string.backup_back)) and hasClickAction()).performClick()
+        awaitNode(hasText(label(R.string.settings_permission_status_granted))).performScrollTo()
+
         val themes = mutableListOf(R.string.settings_theme_light, R.string.settings_theme_dark,
             R.string.settings_black_accessible)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) themes.add(R.string.settings_dynamic_accessible)

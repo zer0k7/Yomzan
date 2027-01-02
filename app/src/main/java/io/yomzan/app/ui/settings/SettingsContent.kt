@@ -36,7 +36,7 @@ import io.yomzan.app.ui.theme.LightSurface
 import io.yomzan.app.ui.components.YomzanCard
 import java.time.temporal.ChronoUnit
 
-internal enum class SettingsAction { ACCESS, PLAN, SCREEN, DAILY, APPS, WIDGETS, HEALTH, LOCK, BACKUP, EXPORT, ERASE, UPDATE }
+internal enum class SettingsAction { ACCESS, PLAN, SCREEN, DAILY, APPS, WIDGETS, INTELLIGENCE, HEALTH, LOCK, BACKUP, EXPORT, ERASE, UPDATE, PRIVACY }
 
 private val SectionGap = 18.dp
 private val NavClearance = 88.dp
@@ -130,6 +130,9 @@ internal fun SettingsContent(
                 }
                 Section(R.string.settings_tracking) {
                     SettingsGroup {
+                        Preference(Icons.Outlined.Insights, R.string.intel_title,
+                            subtitle = stringResource(R.string.intel_caption)) { onAction(SettingsAction.INTELLIGENCE) }
+                        RowDivider()
                         Preference(Icons.Outlined.MonitorHeart, R.string.health_title,
                             subtitle = stringResource(R.string.health_subtitle)) { onAction(SettingsAction.HEALTH) }
                         RowDivider()
@@ -151,6 +154,11 @@ internal fun SettingsContent(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(stringResource(R.string.settings_local_history), style = MaterialTheme.typography.bodyMedium)
                                 Text(stringResource(R.string.settings_privacy_note), style = MaterialTheme.typography.bodyMedium)
+                                TextButton(onClick = { onAction(SettingsAction.PRIVACY) }) {
+                                    Icon(Icons.Outlined.OpenInNew, null, Modifier.size(20.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.settings_privacy_policy))
+                                }
                                 TextButton(onClick = { onAction(SettingsAction.ERASE) }, enabled = !erasing,
                                     colors = ButtonDefaults.textButtonColors(contentColor = colors.error)) {
                                     Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(20.dp))
@@ -182,7 +190,8 @@ internal fun SettingsContent(
                                     updateState.info.latestVersion)
                                 else -> stringResource(R.string.update_available_title, version)
                             }
-                            Text(detail, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                            Text(stringResource(R.string.settings_update_channel, detail),
+                                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                         }
                         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = colors.primary)
                     }

@@ -10,9 +10,11 @@ import io.yomzan.app.domain.model.ReportHistory
 import io.yomzan.app.domain.model.ReportSelection
 import io.yomzan.app.domain.model.TimelineData
 import io.yomzan.app.domain.model.TimelinePeriod
+import io.yomzan.app.domain.model.SessionDay
 import kotlinx.coroutines.flow.Flow
 
 interface UsageRepository {
+    suspend fun recentSessionDays(): List<SessionDay>
 
     /** True only for a fresh reading, never a fallback to saved history. */
     suspend fun syncUsageForDate(dateStartEpochMillis: Long): Boolean

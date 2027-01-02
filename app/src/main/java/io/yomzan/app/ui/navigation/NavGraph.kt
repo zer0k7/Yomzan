@@ -24,6 +24,7 @@ import io.yomzan.app.ui.datausage.DataUsageScreen
 import io.yomzan.app.ui.onboarding.OnboardingScreen
 import io.yomzan.app.ui.report.ReportScreen
 import io.yomzan.app.ui.settings.SettingsScreen
+import io.yomzan.app.ui.settings.IntelligenceDashboard
 import io.yomzan.app.ui.timeline.TimelineScreen
 
 @Composable
@@ -44,6 +45,7 @@ fun YomzanNavGraph(
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route ?: Screen.Timeline.route
     val useRail = widthSizeClass != WindowWidthSizeClass.Compact
+    val dashboard = currentRoute == Screen.Intelligence.route
     val navigate: (String) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo(Screen.Timeline.route) { saveState = true }
@@ -67,7 +69,7 @@ fun YomzanNavGraph(
     }
 
     Row(modifier = Modifier.fillMaxSize()) {
-        if (useRail) {
+        if (useRail && !dashboard) {
             YomzanNavigationRail(currentRoute = currentRoute, onNavigate = navigate)
         }
         Box(modifier = Modifier.weight(1f)) {
@@ -82,9 +84,29 @@ fun YomzanNavGraph(
                 composable(Screen.DataUsage.route) {
                     DataUsageScreen(hasBottomBar = !useRail, openCycle = openCycle, onCycleOpened = { openCycle = false })
                 }
-                composable(Screen.Settings.route) { SettingsScreen() }
+                composable(Screen.Settings.route) {
+                    SettingsScreen(onIntelligence = {
+                        navController.navigate(Screen.Intelligence.route) { launchSingleTop = true }
+                    })
+                }
+                composable(Screen.Intelligence.route) {
+                    IntelligenceDashboard(
+                        close = {
+                            if (navController.currentDestination?.route == Screen.Intelligence.route) {
+                                navController.popBackStack()
+                            }
+                        },
+                        cycle = {
+                            if (navController.currentDestination?.route == Screen.Intelligence.route) {
+                                navController.popBackStack()
+                                openCycle = true
+                                navigate(Screen.DataUsage.route)
+                            }
+                        }
+                    )
+                }
             }
-            if (!useRail) {
+            if (!useRail && !dashboard) {
                 FloatingNavigationBar(
                     currentRoute = currentRoute,
                     onNavigate = navigate,

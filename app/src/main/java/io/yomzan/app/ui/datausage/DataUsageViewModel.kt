@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.yomzan.app.core.util.DateTimeUtils
 import io.yomzan.app.data.local.preferences.UserPreferencesRepository
 import io.yomzan.app.data.repository.DataSpikeRepository
+import io.yomzan.app.data.repository.IntelligenceRepository
 import io.yomzan.app.data.repository.SilentDrainRepository
 import io.yomzan.app.domain.model.*
 import io.yomzan.app.domain.repository.UsageRepository
@@ -28,7 +29,8 @@ class DataUsageViewModel @Inject constructor(
     preferences: UserPreferencesRepository,
     private val apps: UsageRepository,
     private val drainRepository: SilentDrainRepository,
-    private val spikeRepository: DataSpikeRepository
+    private val spikeRepository: DataSpikeRepository,
+    private val intelligence: IntelligenceRepository
 ) : ViewModel() {
     private val selected = MutableStateFlow(NetworkSelection())
     val selection = selected.asStateFlow()
@@ -98,6 +100,18 @@ class DataUsageViewModel @Inject constructor(
         state.copy(reading = reading.copy(scoped = updated))
     }.catch { emit(NetworkResult(failed = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), NetworkResult())
+
+    internal val cycleForecast = combine(result, permission, settings) { current, access, prefs ->
+        val plan = prefs?.billingPlan
+        val reading = current.reading
+        if (plan == null || access != true || current.failed || reading == null ||
+            reading.period != DataPeriod.BILLING_CYCLE || reading.full.incomplete ||
+            reading.window != plan.windowAt(reading.asOf) || reading.asOf < plan.startMillis) null
+        else plan to reading
+    }.distinctUntilChanged().flatMapLatest { request ->
+        if (request == null) flowOf(null)
+        else intelligence.observeCycle(request.first, request.second).catch { emit(null) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
 
     fun onResume(hasAccess: Boolean) {
         val previous = permission.value

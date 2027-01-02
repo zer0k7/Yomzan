@@ -8,6 +8,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import io.yomzan.app.core.util.PermissionHelper
 import io.yomzan.app.data.repository.TrackingHealthRepository
+import io.yomzan.app.data.repository.IntelligenceRepository
 
 @HiltWorker
 class DailyUsageSyncWorker @AssistedInject constructor(
@@ -15,6 +16,7 @@ class DailyUsageSyncWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val cycleAlert: CycleAlert,
     private val tracking: TrackingHealthRepository,
+    private val intelligence: IntelligenceRepository,
 ) : CoroutineWorker(context, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -24,6 +26,13 @@ class DailyUsageSyncWorker @AssistedInject constructor(
 
         return try {
             val sync = tracking.sync(background = true)
+            try {
+                intelligence.learn()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The next sync or dashboard visit can retry without repeating the usage read.
+            }
             io.yomzan.app.ui.widget.YomzanWidgetUpdater.updateAll(context)
             io.yomzan.app.service.YomzanTileUpdater.updateAll(context)
 

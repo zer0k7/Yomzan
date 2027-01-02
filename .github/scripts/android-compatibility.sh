@@ -135,7 +135,7 @@ profile() {
   sleep 2
   run_suite "$name" -e class "$smoke" -e yomzanProfile "$name" -e expectedFont "$font"
   local screens=(welcome)
-  if [[ $access == allow ]]; then screens+=(timeline analytics data settings); else screens+=(permission); fi
+  if [[ $access == allow ]]; then screens+=(timeline analytics data settings intelligence); else screens+=(permission); fi
   for screen in "${screens[@]}"; do
     if ! adb exec-out run-as "$app" cat "files/compat-$screen.png" > "$out/$name-$screen.png" ||
         ! file "$out/$name-$screen.png" | grep -q 'PNG image'; then

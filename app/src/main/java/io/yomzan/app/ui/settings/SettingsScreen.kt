@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,9 +33,11 @@ import io.yomzan.app.ui.lock.LockSettings
 import io.yomzan.app.ui.export.ExportPanel
 import io.yomzan.app.ui.export.ExportViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
+    onIntelligence: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
     exports: ExportViewModel = hiltViewModel()
 ) {
@@ -64,6 +67,8 @@ fun SettingsScreen(
         }
     }
     val messages = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val links = LocalUriHandler.current
     val message = feedback?.let { stringResource(it) }
     LaunchedEffect(message) {
         if (message != null) {
@@ -77,9 +82,14 @@ fun SettingsScreen(
             erasing = erasing, lockEnabled = lock.state.enabled == true, updateState = updateState,
             onAction = {
                 when (it) {
+                    SettingsAction.INTELLIGENCE -> if (!erasing) onIntelligence()
                     SettingsAction.HEALTH, SettingsAction.BACKUP -> if (!erasing) panel = it
                     SettingsAction.EXPORT -> exports.history()
                     SettingsAction.UPDATE -> viewModel.checkForUpdates()
+                    SettingsAction.PRIVACY -> {
+                        runCatching { links.openUri(context.getString(R.string.settings_privacy_url)) }
+                            .onFailure { scope.launch { messages.showSnackbar(context.getString(R.string.settings_privacy_failed)) } }
+                    }
                     else -> panel = it
                 }
             },

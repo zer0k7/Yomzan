@@ -25,7 +25,7 @@ import io.yomzan.app.ui.components.YomzanCard
 import io.yomzan.app.ui.report.categoryName
 
 @Composable
-internal fun BudgetCard(budget: MobileBudget, cycle: Boolean, edit: () -> Unit) {
+internal fun BudgetCard(budget: MobileBudget, cycle: Boolean, edit: () -> Unit, forecast: CycleForecast? = null) {
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
     var planning by rememberSaveable(budget.window.start) { mutableStateOf(false) }
@@ -61,7 +61,8 @@ internal fun BudgetCard(budget: MobileBudget, cycle: Boolean, edit: () -> Unit) 
                 }
                 Text(stringResource(R.string.billing_renews, DateTimeUtils.formatDate(budget.window.end)),
                     style = type.bodyMedium, color = colors.onSurfaceVariant)
-                budget.projectedExhaustion?.let {
+                if (forecast != null) CycleForecastPanel(forecast)
+                else budget.projectedExhaustion?.let {
                     Text(stringResource(R.string.billing_estimate, DateTimeUtils.formatDateTime(it)),
                         Modifier.padding(top = 6.dp), style = type.bodyMedium, color = colors.error)
                 }
@@ -70,7 +71,7 @@ internal fun BudgetCard(budget: MobileBudget, cycle: Boolean, edit: () -> Unit) 
                         Text(stringResource(if (planning) R.string.network_close_download else R.string.network_try_download))
                         Icon(if (planning) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, null)
                     }
-                    if (planning) DownloadPlanner(budget)
+                    if (planning) DownloadPlanner(budget, forecast)
                 }
             }
         }
@@ -78,7 +79,7 @@ internal fun BudgetCard(budget: MobileBudget, cycle: Boolean, edit: () -> Unit) 
 }
 
 @Composable
-private fun DownloadPlanner(budget: MobileBudget) {
+private fun DownloadPlanner(budget: MobileBudget, forecast: CycleForecast?) {
     var input by rememberSaveable { mutableStateOf("") }
     var gb by rememberSaveable { mutableStateOf(true) }
     val estimate = budget.afterDownload(input, gb)
@@ -101,6 +102,12 @@ private fun DownloadPlanner(budget: MobileBudget) {
             }
             Text(result, style = MaterialTheme.typography.titleMedium,
                 color = if (estimate.excess > 0L) colors.error else colors.onSurface)
+            if (forecast?.coverage == CycleCoverage.READY && estimate.excess == 0L && estimate.remaining > 0L) {
+                val date = forecast.exhaustionAfter(budget.remaining - estimate.remaining)
+                Text(if (date == null) stringResource(R.string.cycle_download_safe)
+                    else stringResource(R.string.cycle_download_date, date.cycleLabel()),
+                    style = MaterialTheme.typography.bodyMedium)
+            }
         }
         Text(stringResource(R.string.network_preview), style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant)

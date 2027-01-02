@@ -22,9 +22,9 @@ The workflow enables Intel ABIs for its temporary debug build with `-PyomzanEmul
 | Profile | Display in dp | Font | Animations | What to check |
 | --- | --- | --- | --- | --- |
 | Denied | 360 × 800 | 100% | On | Welcome and Usage Access explanation. Continue stays unavailable. |
-| Phone | 360 × 800 | 100% | On | Granted access, onboarding, all four tabs, appearance and activity recreation. |
+| Phone | 360 × 800 | 100% | On | Granted access, onboarding, all four tabs, Intelligence opt-in on the disposable emulator, dashboard screenshot, appearance and activity recreation. |
 | Compact (optional) | 320 × 640 | 130% | Off | Same flow with narrow navigation, large labels and scrolling. |
-| Tablet (optional) | 960 × 600 landscape | 150% | Off | Same flow with side navigation and wider settings. |
+| Tablet (optional) | 960 × 600 landscape | 150% | Off | Same flow with side navigation, wider settings and the two-pane Intelligence dashboard. |
 
 The [activity test](../app/src/androidTest/java/io/yomzan/app/compatibility/CompatibilityTest.kt) starts each profile with empty app storage. The script sets Usage Access on the emulator. The test switches between light, dark, AMOLED and, on API 31+, dynamic color. It expands Storage and privacy without erasing history and verifies the saved theme after activity recreation.
 

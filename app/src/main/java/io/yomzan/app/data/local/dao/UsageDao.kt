@@ -68,12 +68,24 @@ interface UsageDao {
     @Query("SELECT * FROM daily_summaries WHERE dateStartEpochMillis >= :startEpoch AND dateStartEpochMillis < :endEpoch ORDER BY dateStartEpochMillis ASC")
     suspend fun getSummariesInRangeDirect(startEpoch: Long, endEpoch: Long): List<DailySummaryEntity>
 
+    @Query("SELECT enabled FROM learning_control WHERE id = 1")
+    suspend fun learningEnabled(): Boolean?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveMidnight(row: MidnightRow)
+
     @Transaction
     suspend fun upsertDayUsageAndSummary(
         usageRecords: List<AppUsageEntity>,
-        summary: DailySummaryEntity
+        summary: DailySummaryEntity,
+        midnight: MidnightRow? = null
     ) {
         insertOrUpdateUsageList(usageRecords)
         insertOrUpdateSummary(summary)
+        // Read consent inside the write transaction so a concurrent pause or reset wins.
+        if (midnight != null && summary.hasFullEventWindow && midnight.day == summary.dateStartEpochMillis &&
+            midnight.dailyTotal == summary.totalScreenTimeMillis && learningEnabled() == true) {
+            saveMidnight(midnight)
+        }
     }
 }

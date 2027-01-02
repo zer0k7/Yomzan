@@ -48,7 +48,7 @@ private val eventCoverage = object : Migration(6, 7) {
     }
 }
 
-private val settings = object : Migration(7, Constants.DATABASE_VERSION) {
+private val settings = object : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("""CREATE TABLE user_settings (
             id INTEGER NOT NULL PRIMARY KEY, theme TEXT NOT NULL, accent TEXT NOT NULL,
@@ -58,4 +58,33 @@ private val settings = object : Migration(7, Constants.DATABASE_VERSION) {
     }
 }
 
-internal val historyMigrations: Array<Migration> = (legacyMigrations + eventCoverage + settings).toTypedArray()
+private val intelligence = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE learning_control (
+            id INTEGER NOT NULL PRIMARY KEY, enabled INTEGER NOT NULL)""")
+        db.execSQL("""CREATE TABLE daily_forecasts (
+            target INTEGER NOT NULL, metric TEXT NOT NULL, created INTEGER NOT NULL,
+            predicted INTEGER NOT NULL, method TEXT NOT NULL, observations INTEGER NOT NULL,
+            comparisons INTEGER NOT NULL, validationError INTEGER, baselineError INTEGER,
+            PRIMARY KEY(target, metric))""")
+    }
+}
+
+private val midnightHours = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE midnight_hours (
+            day INTEGER NOT NULL PRIMARY KEY, firstHour INTEGER NOT NULL,
+            lastHour INTEGER NOT NULL, dailyTotal INTEGER NOT NULL)""")
+    }
+}
+
+private val experiments = object : Migration(10, Constants.DATABASE_VERSION) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("""CREATE TABLE personal_experiments (
+            startDay INTEGER NOT NULL PRIMARY KEY, metric TEXT NOT NULL,
+            target INTEGER NOT NULL, pkg TEXT, label TEXT)""")
+    }
+}
+
+internal val historyMigrations: Array<Migration> =
+    (legacyMigrations + eventCoverage + settings + intelligence + midnightHours + experiments).toTypedArray()

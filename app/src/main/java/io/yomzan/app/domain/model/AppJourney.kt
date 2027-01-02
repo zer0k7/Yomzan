@@ -44,6 +44,11 @@ internal fun TimelineData.journey(hour: Int?): AppJourney {
     require(hour == null || hour in 0..23)
     val start = startEpochMillis + (hour ?: 0) * hourMillis
     val end = if (hour == null) endEpochMillis else minOf(start + hourMillis, endEpochMillis)
+    val sessions = groupSessions(visits, start, end)
+    return journeyFromSessions(sessions)
+}
+
+internal fun groupSessions(visits: List<AppVisit>, start: Long, end: Long): List<JourneySession> {
     val sessions = mutableListOf<JourneySession>()
     var stops = mutableListOf<JourneyStop>()
     var previous: AppVisit? = null
@@ -63,7 +68,10 @@ internal fun TimelineData.journey(hour: Int?): AppJourney {
         previous = clipped
     }
     if (stops.isNotEmpty()) sessions.add(JourneySession(stops))
+    return sessions
+}
 
+private fun TimelineData.journeyFromSessions(sessions: List<JourneySession>): AppJourney {
     val pairs = mutableMapOf<Pair<String, String>, MutableList<JourneyStop>>()
     for (session in sessions) {
         for (index in 1 until session.stops.size) {

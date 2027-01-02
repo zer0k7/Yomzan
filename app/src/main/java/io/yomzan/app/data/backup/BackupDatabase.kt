@@ -13,6 +13,11 @@ internal suspend fun YomzanDatabase.eraseHistory() = HistoryWrites.exclusive {
 }
 
 private fun SupportSQLiteDatabase.clearHistory() {
+    // Never compare pre-restore forecasts against a different history.
+    execSQL("DELETE FROM daily_forecasts")
+    execSQL("DELETE FROM midnight_hours")
+    execSQL("DELETE FROM personal_experiments")
+    execSQL("DELETE FROM learning_control")
     BackupTable.entries.filterNot { it == BackupTable.SETTINGS }.forEach { execSQL("DELETE FROM ${it.table}") }
 }
 

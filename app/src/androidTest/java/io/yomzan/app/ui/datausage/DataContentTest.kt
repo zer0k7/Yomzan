@@ -24,19 +24,43 @@ class DataContentTest {
     private var spikesOpened = false
     private var drainOpened = false
 
-    private fun ComposeUiTest.show() {
+    private fun ComposeUiTest.show(withForecast: Boolean = false) {
+        val history = (1L..28L).associate { plan.start.minusDays(it) to 1024 * mb }
+        val full = if (withForecast) summary.copy(multiDayDataPoints = listOf(
+            DailyDataPoint(plan.startMillis, "01 May", mobileBytes = 1024 * mb))) else summary
         setContent {
             var state by remember { mutableStateOf(NetworkSelection(today = plan.startMillis)) }
             val hour = state.filter.selectedHour
             val scoped = if (hour == null) summary else DailyDataUsageSummary(plan.startMillis,
                 totalMobileRxBytes = 2 * mb, appUsageList = listOf(DataUsageInfo("music", "Music", mobileRxBytes = 2 * mb)))
-            val reading = NetworkReading(state.window(plan), state.period, summary, hour, scoped, plan.startMillis)
+            val reading = NetworkReading(state.window(plan), state.period, full, hour, scoped, plan.startMillis)
             MaterialTheme {
                 DataContent(state, UserSettings(billingPlan = plan), reading, reading.snapshot(state, plan),
                     true, false, false, { state = it }, {}, {}, {}, {}, { export = it }, { opened = it }, {}, onDrain = { drainOpened = true },
-                    spikes = SpikeState(plan.startMillis), onSpikes = { spikesOpened = true })
+                    spikes = SpikeState(plan.startMillis), onSpikes = { spikesOpened = true },
+                    forecast = if (withForecast) cycleForecast(plan, reading, history) else null)
             }
         }
+    }
+
+    @Test fun personalForecastSurvivesWifiFilterAndPreviewsDownloads() = runComposeUiTest {
+        show(withForecast = true)
+        onNodeWithText("Mobile forecast").assertDoesNotExist()
+        onNodeWithText("Cycle").performClick()
+        onNodeWithText("Wi-Fi").performScrollTo().performClick()
+        val original = onNodeWithText("You may reach your allowance on 09 May 2026")
+        original.performScrollTo().assertIsDisplayed()
+        val why = onNodeWithText("How was this estimated?").performScrollTo()
+        why.performSemanticsAction(SemanticsActions.RequestFocus)
+        why.performKeyInput { pressKey(Key.Enter) }
+        onNodeWithText("Show daily estimates").performScrollTo().performTouchInput { click() }
+        onNodeWithText("28 May 2026 · +1.00 GB · 29.00 GB").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Hide daily estimates").performScrollTo().performClick()
+        onNodeWithText("Will a download fit?").performScrollTo().performClick()
+        onNode(hasSetTextAction()).performScrollTo().performTextInput("2")
+        onNodeWithText("With this download, you may reach your allowance on 07 May 2026.")
+            .performScrollTo().assertIsDisplayed()
+        original.assertExists()
     }
 
     @Test fun spikesOpenForWholeMobileDaysOnly() = runComposeUiTest {

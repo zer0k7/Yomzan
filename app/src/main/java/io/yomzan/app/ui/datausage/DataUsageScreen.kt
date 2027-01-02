@@ -34,6 +34,7 @@ fun DataUsageScreen(
     val selection by viewModel.selection.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val result by viewModel.result.collectAsStateWithLifecycle()
+    val cycleForecast by viewModel.cycleForecast.collectAsStateWithLifecycle()
     val granted by viewModel.granted.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val saving by viewModel.saving.collectAsStateWithLifecycle()
@@ -76,6 +77,7 @@ fun DataUsageScreen(
     key(cycleRequest) {
         DataContent(
             selection = selection, settings = prefs, reading = reading, snapshot = snapshot,
+            forecast = cycleForecast,
             refreshing = refreshing, granted = granted != false, failed = result.failed, hasBottomBar = hasBottomBar,
             onSelect = viewModel::select,
             onGrant = { PermissionHelper.openUsageStatsSettings(context) },

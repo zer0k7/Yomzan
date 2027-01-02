@@ -42,6 +42,15 @@ class SettingsTest {
         runOnIdle { assertEquals(SettingsAction.UPDATE, action) }
     }
 
+    @Test fun opensIntelligenceWithKeyboard() = runComposeUiTest {
+        var action: SettingsAction? = null
+        showSettings(reduced = true) { action = it }
+        val row = onNodeWithText("Yomzan Intelligence").performScrollTo()
+        row.performSemanticsAction(SemanticsActions.RequestFocus)
+        row.performKeyInput { pressKey(Key.Enter) }
+        runOnIdle { assertEquals(SettingsAction.INTELLIGENCE, action) }
+    }
+
     @Test fun opensAppLockFromSettings() = runComposeUiTest {
         var action: SettingsAction? = null
         showSettings { action = it }
@@ -88,10 +97,11 @@ class SettingsTest {
         val actions = mutableListOf<SettingsAction>()
         showSettings { actions.add(it) }
         val rows = listOf("Usage access on", "Screen time", "Mobile data", "App goals and timers", "50 GB every 28 days",
-            "Home screen widgets", "Tracking health", "Backup and restore", "Export usage history", "Check for updates", "Storage and privacy", "Erase local history")
+            "Home screen widgets", "Tracking health", "Backup and restore", "Export usage history", "Check for updates", "Storage and privacy", "Privacy policy", "Erase local history")
         rows.forEach { onNodeWithText(it).performScrollTo().performTouchInput { click() } }
         assertEquals(listOf(SettingsAction.ACCESS, SettingsAction.SCREEN, SettingsAction.DAILY, SettingsAction.APPS, SettingsAction.PLAN,
-            SettingsAction.WIDGETS, SettingsAction.HEALTH, SettingsAction.BACKUP, SettingsAction.EXPORT, SettingsAction.UPDATE, SettingsAction.ERASE), actions)
+            SettingsAction.WIDGETS, SettingsAction.HEALTH, SettingsAction.BACKUP, SettingsAction.EXPORT, SettingsAction.UPDATE,
+            SettingsAction.PRIVACY, SettingsAction.ERASE), actions)
     }
 
     @Test
